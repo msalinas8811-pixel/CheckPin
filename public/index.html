@@ -147,6 +147,10 @@ body:not(.admin) .adm,body.admin .emp-o{display:none}
 #gate svg{width:72px;height:72px;display:block;margin:0 auto 10px;filter:drop-shadow(0 10px 30px rgba(25,194,168,.35))}
 #gate h2{text-align:center;font-size:24px}
 #gate input{width:100%}
+body.kiosk #toAdm,body.kiosk #toEmp,body.kiosk .adm,body.kiosk #sync{display:none!important}
+body.admin-mode #toAdm,body.admin-mode #toEmp{display:none!important}
+.linkbox{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.linkbox code{flex:1 1 220px;font-size:13px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.07);border:1px solid var(--line);word-break:break-all}
 .cobox{display:grid;gap:4px;margin-top:18px;padding:14px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -170,6 +174,7 @@ body:not(.admin) .adm,body.admin .emp-o{display:none}
     <a href="#ajustes" data-v="ajustes" class="adm">Ajustes</a>
     <button class="btn sm emp-o" id="toAdm">Administrador</button>
     <button class="btn sm adm" id="toEmp">Salir del panel</button>
+    <button class="btn sm adm" id="logout">Cerrar sesión</button>
   </nav>
 </header>
 
@@ -272,7 +277,10 @@ body:not(.admin) .adm,body.admin .emp-o{display:none}
         <button class="btn no" id="sReset">Reiniciar datos de ejemplo</button>
       </div>
       <p class="note">En esta vista previa el navegador puede bloquear el GPS; por eso viene activada la simulación. Al publicar la app en su propio dominio, el GPS real funciona.</p>
-      <div class="cobox"><b>Cuenta de la empresa</b><span class="mut small"><span id="coName"></span> · código <b id="coCode"></b> · <span id="coUser"></span></span><span class="mut small">Los datos se guardan en la nube y se ven en todos los dispositivos de la empresa.</span><div class="bar" style="margin-top:8px"><button class="btn sm" id="sOut">Cerrar sesión de la empresa</button></div></div>
+      <div class="cobox"><b>Cuenta de la empresa</b><span class="mut small"><span id="coName"></span> · código <b id="coCode"></b> · <span id="coUser"></span></span><span class="mut small">Los datos se guardan en la nube y se ven en todos los dispositivos de la empresa.</span>
+        <b style="margin-top:10px">Enlace para que tus empleados marquen</b><span class="mut small">Ábrelo en el celular de cada empleado o en una tablet en la entrada. Cada quien marca con su nombre y su PIN, solo desde el negocio.</span>
+        <div class="linkbox"><code id="kLink"></code><button class="btn sm" id="kCopy">Copiar</button><a class="btn sm pri" id="kWa" target="_blank" rel="noopener">WhatsApp</a></div>
+        <div class="bar" style="margin-top:8px"><button class="btn sm" id="sOut">Cerrar sesión</button></div></div>
     </div>
     <div class="glass pad">
       <div class="bar" style="justify-content:space-between"><h2 id="rTitle" style="margin:0">Reglas</h2><span id="rTag"></span></div>
@@ -284,7 +292,7 @@ body:not(.admin) .adm,body.admin .emp-o{display:none}
 </div>
 
 <div class="toast glass" id="toast" role="status"><span id="tTxt"></span><button class="btn sm hide" id="tUndo">Deshacer</button></div>
-<div class="modal" id="gate"><form class="glass pad" id="gf" autocomplete="on"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="lgP3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7ef0c9"/><stop offset="1" stop-color="#19c2a8"/></linearGradient><linearGradient id="lgG3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".32"/><stop offset="1" stop-color="#fff" stop-opacity=".06"/></linearGradient></defs><rect x="12" y="12" width="96" height="96" rx="28" fill="url(#lgG3)" stroke="#fff" stroke-opacity=".4" stroke-width="2"/><path d="M60 27c-13.3 0-24 10.4-24 23.4C36 67.5 60 92 60 92s24-24.5 24-41.6C84 37.4 73.3 27 60 27z" fill="url(#lgP3)"/><path d="M49.5 50.5l7.5 7.5 14-14.5" fill="none" stroke="#061826" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><h2>Entrar a CheckPin</h2><p class="mut small" style="text-align:center;margin-bottom:14px">Usa los datos que te dio CheckPin. Este dispositivo queda vinculado a tu empresa para que tus empleados marquen.</p>
+<div class="modal" id="gate"><form class="glass pad" id="gf" autocomplete="on"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="lgP3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7ef0c9"/><stop offset="1" stop-color="#19c2a8"/></linearGradient><linearGradient id="lgG3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".32"/><stop offset="1" stop-color="#fff" stop-opacity=".06"/></linearGradient></defs><rect x="12" y="12" width="96" height="96" rx="28" fill="url(#lgG3)" stroke="#fff" stroke-opacity=".4" stroke-width="2"/><path d="M60 27c-13.3 0-24 10.4-24 23.4C36 67.5 60 92 60 92s24-24.5 24-41.6C84 37.4 73.3 27 60 27z" fill="url(#lgP3)"/><path d="M49.5 50.5l7.5 7.5 14-14.5" fill="none" stroke="#061826" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><h2>Entrar a CheckPin</h2><p class="mut small" style="text-align:center;margin-bottom:14px" id="gSub">Panel del administrador de la empresa. Usa los datos que te dio CheckPin.</p>
 <div class="form" style="grid-template-columns:1fr"><label>Código de empresa<input id="gCode" autocomplete="organization" autocapitalize="none" required></label><label>Correo del administrador<input id="gEmail" type="email" autocomplete="username" required></label><label>Contraseña<input id="gPass" type="password" autocomplete="current-password" required></label></div>
 <p class="small" id="gErr" role="alert" style="color:#ff9a8a;min-height:20px;margin-top:8px"></p><button class="btn pri" id="gGo" type="submit" style="width:100%">Entrar</button></form></div>
 <div class="modal" id="login"><form class="glass pad" id="lf"><h2>Panel del administrador</h2><p class="mut">Escribe la contraseña del administrador de la empresa.</p><input id="lPin" type="password" autocomplete="current-password" maxlength="100" aria-label="Contraseña del administrador" style="margin-top:14px;width:100%"><p class="small" id="lErr" style="color:#ff9a8a;min-height:20px;margin-top:6px"></p><div class="bar" style="justify-content:flex-end"><button class="btn" type="button" id="lNo">Cancelar</button><button class="btn pri" type="submit">Entrar</button></div></form></div>
@@ -313,7 +321,12 @@ const EN={
 'En esta vista previa el navegador puede bloquear el GPS; por eso viene activada la simulación. Al publicar la app en su propio dominio, el GPS real funciona.':'In this preview the browser may block GPS, so simulation is on. Once the app is published on its own domain, real GPS works.',
 'Reglas':'Rules','Deshacer':'Undo','Escribe el PIN de administrador. En el ejemplo es 0000.':'Enter the admin PIN. In the sample it is 0000.','Cancelar':'Cancel','Entrar':'Enter','Confirmar':'Confirm','Ajustes de la quincena':'Pay period adjustments','Días pagados':'Days paid','Forma de descuento':'Deduction type','De ley (ISSS y AFP)':'Statutory (ISSS and AFP)','Bonos o comisiones':'Bonuses or commissions','Descuento por faltas':'Absence deduction','Adelantos o préstamos':'Advances or loans','Nota en la boleta':'Note on payslip','Las horas extra no se escriben aquí: entran solas cuando el supervisor las aprueba.':'Overtime is not entered here: it flows in automatically once the supervisor approves it.',
 'PIN incorrecto.':'Wrong PIN.','Contraseña incorrecta.':'Wrong password.','Escribe la contraseña del administrador de la empresa.':'Enter the company admin password.','Contraseña del administrador':'Admin password',
-'Entrar a CheckPin':'Sign in to CheckPin','Usa los datos que te dio CheckPin. Este dispositivo queda vinculado a tu empresa para que tus empleados marquen.':'Use the details CheckPin gave you. This device stays linked to your company so your employees can clock in.','Código de empresa':'Company code','Correo del administrador':'Admin email','Contraseña':'Password',
+'Entrar a CheckPin':'Sign in to CheckPin','Panel del administrador de la empresa. Usa los datos que te dio CheckPin.':'Company admin panel. Use the details CheckPin gave you.','Cerrar sesión':'Sign out','Enlace para que tus empleados marquen':'Link for your employees to clock in',
+'Ábrelo en el celular de cada empleado o en una tablet en la entrada. Cada quien marca con su nombre y su PIN, solo desde el negocio.':'Open it on each employee\'s phone or on a tablet at the entrance. Everyone clocks in with their name and PIN, only from the business.','Copiar':'Copy','Enlace copiado':'Link copied',
+'Se cerrará la sesión del panel de {a}. Para volver a entrar necesitas el código, el correo y la contraseña.':'You will be signed out of {a}. To come back you need the code, email and password.',
+'Enlace no válido':'Invalid link','Este enlace para marcar no existe o fue cambiado. Pide el enlace nuevo a tu administrador.':'This clock-in link does not exist or was changed. Ask your admin for the new link.',
+'La empresa aún no tiene empleados. El administrador debe agregarlos en Expedientes.':'The company has no employees yet. The admin must add them in Records.','No se pudo marcar.':'Could not clock in.','Sin conexión. Conéctate a internet para marcar.':'Offline. Connect to the internet to clock in.',
+'Se requiere el GPS real del dispositivo.':'The device\'s real GPS is required.','Hola, este es el enlace para marcar tu entrada y salida en {a}: {b}':'Hi, this is the link to clock in and out at {a}: {b}','Código de empresa':'Company code','Correo del administrador':'Admin email','Contraseña':'Password',
 'Código de empresa, correo o contraseña incorrectos.':'Wrong company code, email or password.','Esta empresa está suspendida. Contacta a CheckPin.':'This company is suspended. Contact CheckPin.','No se pudo entrar.':'Could not sign in.','Sin conexión. Conéctate a internet para entrar.':'Offline. Connect to the internet to sign in.',
 'Cuenta de la empresa':'Company account','código':'code','Los datos se guardan en la nube y se ven en todos los dispositivos de la empresa.':'Data is saved in the cloud and shared across all of the company\'s devices.','Cerrar sesión de la empresa':'Sign out of the company',
 'Este dispositivo dejará de estar vinculado a {a}. Para volver a usarlo hay que entrar con el código, el correo y la contraseña.':'This device will no longer be linked to {a}. To use it again, sign in with the code, email and password.',
@@ -340,6 +353,9 @@ const LOC=()=>LANG==='en'?'en-US':'es';
 function t(s,v){let o=LANG==='en'&&EN[s]!=null?EN[s]:s;if(v)for(const k in v)o=o.split('{'+k+'}').join(v[k]);return o}
 function applyStatic(){STATIC.forEach(([n,orig,attr])=>{if(attr){n.setAttribute(attr,t(orig))}else{const k=orig.trim();n.nodeValue=orig.replace(k,t(k))}});document.documentElement.lang=LANG;document.title='CheckPin';document.querySelectorAll('#lang button').forEach(b=>b.classList.toggle('on',b.dataset.l===LANG))}
 let KEY='asist.v1';
+const KIOSK=(location.pathname.match(/^\/m\/([\w-]{16,64})/)||[])[1]||null;
+if(!KIOSK&&!/^\/admin\/?$/.test(location.pathname))history.replaceState(null,'','/admin'+location.hash);
+document.body.classList.add(KIOSK?'kiosk':'admin-mode');
 const COLORS=['#7ef0c9','#9cc3ff','#ffb4a8','#ffd88a','#c9f27a','#a8e6ff','#f5b8e0'];
 const COUNTRIES={
  SV:{name:'El Salvador',cur:'USD',daily:8,weekly:44,ot:100,brk:60,minWage:408.80,ver:true,
@@ -375,7 +391,7 @@ let CO=null,VER=0,BASE=null,dirty=false,pushing=false,pushT=null;
 const clone=o=>JSON.parse(JSON.stringify(o));
 const API=(p,o={})=>fetch(p,{...o,headers:{'content-type':'application/json','x-checkpin':'1'}});
 function setSync(st){const el=$('sync');if(!el)return;el.className='sync '+st;el.title=t(st==='ok'?'Guardado en la nube':st==='off'?'Sin conexión: se guardará al volver':'Guardando…')}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(!CO)return;dirty=true;setSync('wait');clearTimeout(pushT);pushT=setTimeout(push,500)}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(!CO||KIOSK)return;dirty=true;setSync('wait');clearTimeout(pushT);pushT=setTimeout(push,500)}
 async function push(){if(pushing){clearTimeout(pushT);pushT=setTimeout(push,700);return}if(!dirty)return;pushing=true;dirty=false;const snap=clone(S);
   try{const r=await API('/api/state',{method:'PUT',body:JSON.stringify({data:snap,version:VER})});const d=await r.json().catch(()=>({}));
     if(r.ok){VER=d.version;BASE=snap;if(!dirty)setSync('ok')}
@@ -394,7 +410,7 @@ function merge(b,l,r){const out={...r};for(const k of new Set([...Object.keys(l)
   else if(JSON.stringify(lv)!==JSON.stringify(bv))out[k]=lv}return out}
 function replaceS(n){for(const k of Object.keys(S))delete S[k];Object.assign(S,n);normalize();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const curView=()=>(VIEWS.find(x=>$('v-'+x).classList.contains('on'))||'marcar');
-async function pull(){if(!CO||dirty||pushing||document.hidden)return;if(!['marcar','equipo','aprobaciones'].includes(curView())||document.querySelector('.modal.on'))return;
+async function pull(){if(KIOSK)return kpull();if(!CO||dirty||pushing||document.hidden)return;if(!['marcar','equipo','aprobaciones'].includes(curView())||document.querySelector('.modal.on'))return;
   try{const r=await API('/api/state');if(r.status===401)return showGate();const d=await r.json();
     if(d.data&&d.version!==VER&&!dirty&&!pushing){VER=d.version;BASE=clone(d.data);replaceS(d.data);refreshBadges();route();setSync('ok')}}catch(e){setSync('off')}}
 function fresh(){return{country:CO.company.country||'SV',demo:'real',adminPin:'',adj:{},biz:{name:CO.company.name,lat:13.69890,lng:-89.19110,rad:150},rules:JSON.parse(JSON.stringify(COUNTRIES)),emps:[],marks:[],ot:[]}}
@@ -440,7 +456,7 @@ const VIEWS=['marcar','equipo','aprobaciones','planilla','expedientes','ajustes'
 let adm=false;try{adm=sessionStorage.getItem('asist.adm')==='1'}catch(e){}
 function setAdm(v){adm=v;try{sessionStorage.setItem('asist.adm',v?'1':'0')}catch(e){}}
 function route(){let v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'marcar';
-  if(!adm&&v!=='marcar'){v='marcar';openLogin()}
+  if(!adm&&v!=='marcar'){v='marcar';if(!KIOSK)openLogin()}
   if(adm&&v==='marcar')v='equipo';
   document.body.classList.toggle('admin',adm);$('role').textContent=t(adm?'Panel del administrador':'Panel del empleado');
   VIEWS.forEach(x=>{$('v-'+x).classList.toggle('on',x===v)});
@@ -482,7 +498,7 @@ function rEquipo(){
   $('eqLog').innerHTML=td.length?td.map(m=>{const e=emp(m.emp);if(!e)return'';return `<div class="row"><div class="grow"><b>${esc(e.name)}</b><div class="mut small">${t('Entrada {a}',{a:hm(m.in)})}${m.inD!=null?t(' a {a} m',{a:m.inD}):''}${m.out?t(' · Salida {a}',{a:hm(m.out)})+(m.outD!=null?t(' a {a} m',{a:m.outD}):''):''}</div></div><span class="pill ${m.out?'ok':'pend'}">${m.out?h1(m.normal)+' h'+(m.extra>=.25?' + '+h1(m.extra)+' extra':''):t('En turno')}</span></div>`}).join(''):`<div class="empty">${t('Sin marcas hoy.')}</div>`;
 }
 function updBig(){
-  const b=$('big'),e=sel&&emp(sel),om=sel&&openMark(sel),pinOk=e&&$('pin').value===e.pin;
+  const b=$('big'),e=sel&&emp(sel),om=sel&&openMark(sel),pinOk=e&&(KIOSK?$('pin').value.length===4:$('pin').value===e.pin);
   b.classList.toggle('out',!!om);
   $('bigTxt').textContent=t(om?'Marcar salida':'Marcar entrada');
   $('bigSub').textContent=!e?t('Selecciona tu nombre'):!pinOk?t('Escribe tu PIN'):om?t('En turno desde {a}',{a:hm(om.in)}):t('Toca para marcar');
@@ -516,6 +532,7 @@ $('big').onclick=async()=>{
   b.classList.remove('busy');const d=Math.round(distM(p,S.biz));
   if(d>S.biz.rad){setGeo('bad',t('Fuera del área: estás a {a} m (máximo {b} m)',{a:d.toLocaleString(LOC()),b:S.biz.rad}));b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),500);return}
   setGeo('ok',t('Dentro del área · {a} m del negocio',{a:d})+(p.sim?t(' (simulado)'):''));
+  if(KIOSK)return kpunch(e,p,b);
   const om=openMark(e.id),now=Date.now();
   if(!om){const m={id:uid(),emp:e.id,date:ymd(new Date()),in:now,out:null,inD:d};S.marks.push(m);save();
     toast(t('Entrada registrada, {a}: {b}',{a:e.name.split(' ')[0],b:hm(now)}),()=>{S.marks=S.marks.filter(x=>x.id!==m.id)});}
@@ -731,11 +748,34 @@ function start(){normalize();if(started){refreshBadges();route();return}started=
 applyStatic();tick();setInterval(tick,1000);setInterval(()=>{if($('v-marcar').classList.contains('on'))rMarcar();if($('v-equipo').classList.contains('on'))rEquipo()},60000);
 refreshBadges();window.addEventListener('hashchange',route);route();
 setInterval(pull,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});window.addEventListener('online',()=>{if(dirty)push();else pull()});}
-async function boot(){let r;
-  try{r=await API('/api/session')}catch(e){const c=localStorage.getItem('checkpin.co');if(c){try{CO=JSON.parse(c);KEY='checkpin.'+CO.company.id;S=load()}catch(_){}}if(S){start();setSync('off')}else{applyStatic();showGate(t('Sin conexión. Conéctate a internet para entrar.'))}return}
+async function kpull(){if(document.hidden||$('big').classList.contains('busy'))return;
+  try{const r=await API('/api/kiosk/'+KIOSK);if(!r.ok)return;const d=await r.json();if(d.data&&d.version!==VER){VER=d.version;replaceS(d.data);rMarcar()}}catch(e){}}
+async function kpunch(e,p,b){b.classList.add('busy');
+  try{const r=await API('/api/kiosk/'+KIOSK+'/punch',{method:'POST',body:JSON.stringify({emp:e.id,pin:$('pin').value,lat:p.lat,lng:p.lng,sim:!!p.sim,date:ymd(new Date())})});const d=await r.json().catch(()=>({}));
+    b.classList.remove('busy');
+    if(r.status===401){setGeo('',t('Ubicación aún no verificada'));$('pin').value='';updBig();$('pinHint').textContent=t('PIN incorrecto.');b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),500);$('pin').focus();return}
+    if(r.status===403&&d.error==='fuera'){setGeo('bad',t('Fuera del área: estás a {a} m (máximo {b} m)',{a:Number(d.dist).toLocaleString(LOC()),b:d.rad}));b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),500);return}
+    if(!r.ok){setGeo('bad',t(d.error||'No se pudo marcar.'));return}
+    const m=d.mark,i=S.marks.findIndex(x=>x.id===m.id);if(i>=0)S.marks[i]=m;else S.marks.push(m);if(d.ot)S.ot.push(d.ot);VER=d.version;save();
+    toast(m.out?t('Salida {a} · {b} h normales a planilla',{a:hm(m.out),b:h1(m.normal)})+(m.extra>=.25?t(' · {a} h extra enviadas a aprobación',{a:h1(m.extra)}):''):t('Entrada registrada, {a}: {b}',{a:e.name.split(' ')[0],b:hm(m.in)}));
+    $('pin').value='';rMarcar()}
+  catch(err){b.classList.remove('busy');setGeo('bad',t('Sin conexión. Conéctate a internet para marcar.'))}}
+function kfail(title,msg){applyStatic();$('gf').innerHTML='<h2>'+esc(t(title))+'</h2><p class="mut" style="text-align:center">'+esc(t(msg))+'</p>';$('gate').classList.add('on')}
+async function bootKiosk(){KEY='checkpin.k.'+KIOSK;let r;
+  try{r=await API('/api/kiosk/'+KIOSK)}catch(e){S=load();if(S){adm=false;start()}else kfail('Sin conexión','Sin conexión. Conéctate a internet para marcar.');return}
+  const d=await r.json().catch(()=>({}));
+  if(r.status===404)return kfail('Enlace no válido','Este enlace para marcar no existe o fue cambiado. Pide el enlace nuevo a tu administrador.');
+  if(!r.ok)return kfail('CheckPin',d.error||'No se pudo marcar.');
+  CO={company:d.company};S=d.data||{country:d.company.country||'SV',demo:'real',biz:{name:d.company.name,lat:0,lng:0,rad:150},emps:[],marks:[],ot:[],adj:{}};VER=d.version;
+  adm=false;try{sessionStorage.removeItem('asist.adm')}catch(e){}save();start();
+  if(!S.emps.length)$('pinHint').textContent=t('La empresa aún no tiene empleados. El administrador debe agregarlos en Expedientes.');}
+function kioskUrl(){return CO&&CO.company.kiosk_token?location.origin+'/m/'+CO.company.kiosk_token:''}
+async function boot(){if(KIOSK)return bootKiosk();let r;
+  try{r=await API('/api/session')}catch(e){const c=localStorage.getItem('checkpin.co');if(c){try{CO=JSON.parse(c);KEY='checkpin.'+CO.company.id;S=load()}catch(_){}}if(S){setAdm(true);start();setSync('off')}else{applyStatic();showGate(t('Sin conexión. Conéctate a internet para entrar.'))}return}
   if(r.status===401){applyStatic();showGate();return}
   CO=await r.json();KEY='checkpin.'+CO.company.id;try{localStorage.setItem('checkpin.co',JSON.stringify(CO))}catch(e){}
-  $('coName').textContent=CO.company.name;$('coUser').textContent=CO.user.email;$('coCode').textContent=CO.company.code;
+  $('coName').textContent=CO.company.name;$('coUser').textContent=CO.user.email;$('coCode').textContent=CO.company.code;setAdm(true);
+  const ku=kioskUrl();$('kLink').textContent=ku;$('kWa').href='https://wa.me/?text='+encodeURIComponent(t('Hola, este es el enlace para marcar tu entrada y salida en {a}: {b}',{a:CO.company.name,b:ku}));
   const st=await (await API('/api/state')).json();
   if(st.data){S=st.data;VER=st.version;BASE=clone(st.data);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}start();setSync('ok')}
   else{S=fresh();VER=0;BASE=null;start();save()}}
@@ -743,7 +783,8 @@ $('gf').onsubmit=async ev=>{ev.preventDefault();$('gGo').disabled=true;$('gErr')
   try{const r=await API('/api/login',{method:'POST',body:JSON.stringify({code:$('gCode').value,email:$('gEmail').value,password:$('gPass').value})});const d=await r.json().catch(()=>({}));
     if(r.ok){location.reload();return}$('gErr').textContent=t(r.status===401?'Código de empresa, correo o contraseña incorrectos.':r.status===403?'Esta empresa está suspendida. Contacta a CheckPin.':(d.error||'No se pudo entrar.'));$('gf').classList.add('shake');setTimeout(()=>$('gf').classList.remove('shake'),500)}
   catch(e){$('gErr').textContent=t('Sin conexión. Conéctate a internet para entrar.')}finally{$('gGo').disabled=false}};
-$('sOut').onclick=()=>ask(t('Cerrar sesión de la empresa'),t('Este dispositivo dejará de estar vinculado a {a}. Para volver a usarlo hay que entrar con el código, el correo y la contraseña.',{a:CO?CO.company.name:''}),async()=>{
+$('kCopy').onclick=async()=>{try{await navigator.clipboard.writeText(kioskUrl());toast(t('Enlace copiado'))}catch(e){}};
+$('logout').onclick=$('sOut').onclick=()=>ask(t('Cerrar sesión'),t('Se cerrará la sesión del panel de {a}. Para volver a entrar necesitas el código, el correo y la contraseña.',{a:CO?CO.company.name:''}),async()=>{
   if(dirty)await push();try{await API('/api/logout',{method:'POST'})}catch(e){}try{localStorage.removeItem(KEY);localStorage.removeItem('checkpin.co');sessionStorage.removeItem('asist.adm')}catch(e){}location.reload()});
 boot();
 }

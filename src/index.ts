@@ -16,7 +16,7 @@ const OWNER_COOKIE = "cp_owner";
 const CO_COOKIE = "cp_co";
 const STATE_COOKIE = "cp_oauth";
 const OWNER_TTL = 12 * 3600; // 12 h
-const CO_TTL = 60 * 24 * 3600; // 60 días: el dispositivo de marcaje queda vinculado
+const CO_TTL = 7 * 24 * 3600; // 7 días en el panel del administrador de la empresa
 const MAX_STATE_BYTES = 1_800_000; // D1 admite filas de hasta ~2 MB
 
 const json = (data: unknown, status = 200, headers: HeadersInit = {}) =>
@@ -77,20 +77,20 @@ async function ownerSession(req: Request, env: Env) {
   return s;
 }
 
-type CompanyCtx = { company: { id: string; name: string; code: string; country: string }; user: { id: string; email: string; name: string | null } };
+type CompanyCtx = { company: { id: string; name: string; code: string; country: string; kiosk_token: string }; user: { id: string; email: string; name: string | null } };
 
 async function companySession(req: Request, env: Env): Promise<CompanyCtx | null> {
   if (!env.SESSION_SECRET) return null;
   const s = await unsign<Session>(getCookie(req, CO_COOKIE), env.SESSION_SECRET);
   if (!s || s.r !== "co") return null;
   const row = await env.DB.prepare(
-    `SELECT c.id, c.name, c.code, c.country, u.id AS uid, u.email, u.name AS uname
+    `SELECT c.id, c.name, c.code, c.country, c.kiosk_token, u.id AS uid, u.email, u.name AS uname
        FROM companies c JOIN company_users u ON u.company_id = c.id
       WHERE c.id = ? AND u.id = ? AND c.status = 'active' AND u.status = 'active'`
   ).bind(s.c, s.u).first<Record<string, string>>();
   if (!row) return null;
   return {
-    company: { id: row.id, name: row.name, code: row.code, country: row.country },
+    company: { id: row.id, name: row.name, code: row.code, country: row.country, kiosk_token: row.kiosk_token },
     user: { id: row.uid, email: row.email, name: row.uname },
   };
 }
@@ -165,7 +165,7 @@ async function ownerApi(req: Request, env: Env, path: string, owner: { email: st
       `SELECT c.id, c.name, c.code, c.country, c.status, c.contact_name, c.contact_email, c.notes, c.created_at,
               (SELECT email FROM company_users u WHERE u.company_id = c.id AND u.role = 'admin' ORDER BY u.created_at LIMIT 1) AS admin_email,
               (SELECT max(last_login_at) FROM company_users u WHERE u.company_id = c.id) AS last_login_at,
-              s.updated_at AS data_updated_at,
+              c.kiosk_token, c.contact_phone, s.updated_at AS data_updated_at,
               COALESCE(json_array_length(s.data, '$.emps'), 0) AS employees
          FROM companies c LEFT JOIN company_state s ON s.company_id = c.id
         ORDER BY c.created_at DESC`
@@ -191,16 +191,18 @@ async function ownerApi(req: Request, env: Env, path: string, owner: { email: st
       code = `${slug(str(b.code, 24) || name).slice(0, 21)}-${i}`;
 
     const id = "co_" + randomId(9);
+    const kiosk = randomId(18);
+    const phone = str(b.contact_phone, 30).replace(/[^\d+]/g, "") || null;
     const uid = "u_" + randomId(9);
     await env.DB.batch([
       env.DB.prepare(
-        "INSERT INTO companies (id, name, country, code, status, contact_name, contact_email, notes) VALUES (?, ?, ?, ?, 'active', ?, ?, ?)"
-      ).bind(id, name, country, code, str(b.contact_name, 120) || adminName, str(b.contact_email, 160) || adminEmail, str(b.notes, 500) || null),
+        "INSERT INTO companies (id, name, country, code, status, contact_name, contact_email, notes, kiosk_token, contact_phone) VALUES (?, ?, ?, ?, 'active', ?, ?, ?, ?, ?)"
+      ).bind(id, name, country, code, str(b.contact_name, 120) || adminName, str(b.contact_email, 160) || adminEmail, str(b.notes, 500) || null, kiosk, phone),
       env.DB.prepare("INSERT INTO company_users (id, company_id, email, name, role, password_hash) VALUES (?, ?, ?, ?, 'admin', ?)")
         .bind(uid, id, adminEmail, adminName || null, await hashPassword(password)),
     ]);
     await audit(env, owner.email, "company.create", id, { name, code, adminEmail });
-    return json({ id, name, code, country, admin_email: adminEmail, password: generated ? password : null }, 201);
+    return json({ id, name, code, country, admin_email: adminEmail, kiosk_token: kiosk, contact_phone: phone, password: generated ? password : null }, 201);
   }
 
   const m = path.match(/^\/api\/owner\/companies\/([\w-]+)(\/reset-password)?$/);
@@ -234,6 +236,7 @@ async function ownerApi(req: Request, env: Env, path: string, owner: { email: st
       if ("contact_name" in b) put("contact_name", str(b.contact_name, 120) || null);
       if ("contact_email" in b) put("contact_email", str(b.contact_email, 160) || null);
       if ("notes" in b) put("notes", str(b.notes, 500) || null);
+      if ("contact_phone" in b) put("contact_phone", str(b.contact_phone, 30).replace(/[^\d+]/g, "") || null);
       if (sets.length) await env.DB.prepare(`UPDATE companies SET ${sets.join(", ")} WHERE id = ?`).bind(...vals, id).run();
       const adminEmail = str(b.admin_email, 160).toLowerCase();
       if (adminEmail) {
@@ -310,6 +313,103 @@ async function companyApi(req: Request, env: Env, path: string, ctx: CompanyCtx)
   return err(404, "not found");
 }
 
+
+// ---------- enlace de empleados (marcaje) ----------
+// Los empleados no ven salarios ni datos personales: el servidor solo entrega lo necesario
+// para marcar, y valida el PIN y la ubicación al registrar la marca.
+
+type Mark = { id: string; emp: string; date: string; in: number; out: number | null; inD?: number; outD?: number | null; worked?: number; normal?: number; extra?: number };
+type Ot = { id: string; emp: string; mark: string; date: string; h: number; st: string; at: number };
+type State = {
+  country: string; demo?: string; biz: { name: string; lat: number; lng: number; rad: number };
+  rules: Record<string, { daily: number; weekly: number; brk: number; [k: string]: unknown }>;
+  emps: { id: string; name: string; color?: string; pin?: string; [k: string]: unknown }[];
+  marks: Mark[]; ot: Ot[]; [k: string]: unknown;
+};
+
+function mondayOf(date: string) {
+  const [y, m, d] = date.split("-").map(Number);
+  const x = new Date(Date.UTC(y, m - 1, d));
+  x.setUTCDate(x.getUTCDate() - ((x.getUTCDay() + 6) % 7));
+  return x.toISOString().slice(0, 10);
+}
+
+/** Igual que closeShift() de la app: horas normales a planilla y extra a aprobación. */
+function closeShift(S: State, m: Mark): Ot | null {
+  const r = S.rules[S.country];
+  let worked = ((m.out as number) - m.in) / 36e5;
+  if (worked > 6) worked -= r.brk / 60;
+  worked = Math.max(0, worked);
+  const wk = mondayOf(m.date);
+  const before = S.marks
+    .filter((x) => x.emp === m.emp && x.id !== m.id && x.out && x.date < m.date && mondayOf(x.date) === wk)
+    .reduce((a, x) => a + (x.normal || 0), 0);
+  const normal = Math.min(worked, r.daily, Math.max(0, r.weekly - before));
+  const extra = Math.round((worked - normal) * 100) / 100;
+  m.worked = worked; m.normal = normal; m.extra = extra;
+  if (extra < 0.25) return null;
+  const ot: Ot = { id: randomId(6), emp: m.emp, mark: m.id, date: m.date, h: extra, st: "pend", at: Date.now() };
+  S.ot.push(ot);
+  return ot;
+}
+
+function distM(a: { lat: number; lng: number }, b: { lat: number; lng: number }) {
+  const r = 6371000, k = Math.PI / 180, dl = (b.lat - a.lat) * k, dn = (b.lng - a.lng) * k;
+  const x = Math.sin(dl / 2) ** 2 + Math.cos(a.lat * k) * Math.cos(b.lat * k) * Math.sin(dn / 2) ** 2;
+  return 2 * r * Math.asin(Math.sqrt(x));
+}
+
+function kioskView(S: State) {
+  const since = Date.now() - 21 * 864e5;
+  const marks = S.marks.filter((m) => !m.out || m.in >= since);
+  const ids = new Set(marks.map((m) => m.id));
+  return {
+    country: S.country, demo: S.demo, biz: S.biz,
+    rules: { [S.country]: S.rules[S.country] },
+    emps: S.emps.map((e) => ({ id: e.id, name: e.name, color: e.color })),
+    marks, ot: S.ot.filter((o) => ids.has(o.mark)).map((o) => ({ id: o.id, emp: o.emp, mark: o.mark, date: o.date, h: o.h, st: o.st })),
+    adj: {},
+  };
+}
+
+async function kioskApi(req: Request, env: Env, token: string, action: string | undefined) {
+  const co = await env.DB.prepare("SELECT id, name, code, country, status FROM companies WHERE kiosk_token = ?")
+    .bind(token).first<{ id: string; name: string; code: string; country: string; status: string }>();
+  if (!co) return err(404, "Enlace no válido.");
+  if (co.status !== "active") return err(403, "Esta empresa está suspendida. Contacta a CheckPin.");
+
+  if (!action && req.method === "GET") {
+    const row = await env.DB.prepare("SELECT data, version FROM company_state WHERE company_id = ?").bind(co.id).first<{ data: string; version: number }>();
+    return json({ company: { name: co.name, country: co.country }, data: row ? kioskView(JSON.parse(row.data)) : null, version: row?.version || 0 });
+  }
+
+  if (action === "punch" && req.method === "POST") {
+    const b = await body<{ emp?: string; pin?: string; lat?: number; lng?: number; sim?: boolean; date?: string }>(req);
+    for (let attempt = 0; attempt < 4; attempt++) {
+      const row = await env.DB.prepare("SELECT data, version FROM company_state WHERE company_id = ?").bind(co.id).first<{ data: string; version: number }>();
+      if (!row) return err(409, "La empresa aún no tiene empleados.");
+      const S = JSON.parse(row.data) as State;
+      const e = S.emps.find((x) => x.id === b.emp);
+      if (!e || !e.pin || !safeEqual(String(b.pin || ""), String(e.pin))) return err(401, "PIN incorrecto.");
+      if (typeof b.lat !== "number" || typeof b.lng !== "number") return err(400, "Falta la ubicación.");
+      if (S.demo === "real" && b.sim) return err(403, "Se requiere el GPS real del dispositivo.");
+      const d = Math.round(distM({ lat: b.lat, lng: b.lng }, S.biz));
+      if (d > S.biz.rad) return err(403, "fuera", { dist: d, rad: S.biz.rad });
+      const now = Date.now();
+      const date = /^\d{4}-\d{2}-\d{2}$/.test(String(b.date)) ? String(b.date) : new Date(now).toISOString().slice(0, 10);
+      let m = S.marks.find((x) => x.emp === e.id && !x.out);
+      let ot: Ot | null = null;
+      if (!m) { m = { id: randomId(6), emp: e.id, date, in: now, out: null, inD: d }; S.marks.push(m); }
+      else { m.out = now; m.outD = d; ot = closeShift(S, m); }
+      const r = await env.DB.prepare("UPDATE company_state SET data = ?, version = version + 1, updated_at = datetime('now') WHERE company_id = ? AND version = ?")
+        .bind(JSON.stringify(S), co.id, row.version).run();
+      if (r.meta.changes) return json({ ok: true, mark: m, ot, dist: d, version: row.version + 1 });
+    }
+    return err(503, "Intenta de nuevo.");
+  }
+  return err(404, "not found");
+}
+
 // ---------- router ----------
 
 export default {
@@ -335,6 +435,9 @@ export default {
         if (!owner) return err(401, "Inicia sesión con Google.", { configured: oauthReady(env) });
         return ownerApi(req, env, path, owner);
       }
+
+      const k = path.match(/^\/api\/kiosk\/([\w-]{16,64})(?:\/(punch))?$/);
+      if (k) return kioskApi(req, env, k[1], k[2]);
 
       if (path === "/api/login" && req.method === "POST") return companyLogin(req, env);
       if (path === "/api/logout" && req.method === "POST") return json({ ok: true }, 200, { "set-cookie": cookie(CO_COOKIE, "", 0) });
