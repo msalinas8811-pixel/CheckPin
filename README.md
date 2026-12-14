@@ -19,5 +19,23 @@ npm run db:migrate # aplicar migraciones a D1
 Cloudflare Workers Builds está conectado a este repositorio: cada push a `main`
 compila y publica el Worker (`npx wrangler deploy`). No hace falta GitHub Actions.
 
-## Estado
-`public/index.html` es el prototipo (datos en localStorage). El siguiente paso es conectarlo a la API/D1.
+## Multi-empresa (SaaS)
+- **Panel del dueño** en `/owner`: el dueño entra con Google (solo los correos de `OWNER_EMAILS`),
+  da de alta empresas con su administrador, las suspende o activa y genera contraseñas nuevas.
+- **App de cada empresa** en `/`: el administrador entra con *código de empresa + correo + contraseña*;
+  el dispositivo queda vinculado (60 días) para que los empleados marquen. El panel de administrador
+  se abre con la contraseña del administrador (ya no con PIN).
+- Datos separados por empresa en D1 (`company_state`, un documento JSON por empresa con versión;
+  si dos dispositivos guardan a la vez se combinan los cambios).
+
+### Configuración en Cloudflare (Worker `checkpin` → Settings → Variables and Secrets)
+| Nombre | Tipo | Valor |
+|---|---|---|
+| `GOOGLE_CLIENT_ID` | Secret | ID de cliente OAuth (Google Cloud) |
+| `GOOGLE_CLIENT_SECRET` | Secret | Secreto de cliente OAuth |
+| `SESSION_SECRET` | Secret | Texto aleatorio largo (firma las sesiones) |
+| `OWNER_EMAILS` | Secret | Correo(s) Gmail del dueño, separados por coma |
+
+URI de redirección autorizada en Google: `https://<tu-dominio>/auth/google/callback`.
+
+Migraciones: `npm run db:migrate` (aplica `migrations/` a la D1 remota).
