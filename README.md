@@ -16,8 +16,8 @@ npm run db:migrate # aplicar migraciones a D1
 ```
 
 ## Despliegue automático
-Cada push a `main` despliega con GitHub Actions. Requiere los secretos del repo
-`CLOUDFLARE_API_TOKEN` (plantilla "Edit Cloudflare Workers") y `CLOUDFLARE_ACCOUNT_ID`.
+Cloudflare Workers Builds está conectado a este repositorio: cada push a `main`
+compila y publica el Worker (`npx wrangler deploy`). No hace falta GitHub Actions.
 
 ## Estado
 `public/index.html` es el prototipo (datos en localStorage). El siguiente paso es conectarlo a la API/D1.
