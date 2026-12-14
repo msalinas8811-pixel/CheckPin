@@ -1,0 +1,12 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "checkpin",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./public", "not_found_handling": "single-page-application", "run_worker_first": ["/api/*"] },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "checkpin-db", "database_id": "d684b6e5-c448-43ac-9980-1474450cba3a", "migrations_dir": "migrations" }
+  ]
+  // R2 (expedientes): activar R2 en el panel de Cloudflare y luego descomentar:
+  // ,"r2_buckets": [ { "binding": "DOCS", "bucket_name": "checkpin-docs" } ]
+}
