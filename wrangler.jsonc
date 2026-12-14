@@ -3,7 +3,10 @@
   "name": "checkpin",
   "main": "src/index.ts",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./public", "not_found_handling": "single-page-application", "run_worker_first": ["/api/*"] },
+  "assets": { "directory": "./public", "not_found_handling": "single-page-application", "run_worker_first": ["/api/*", "/auth/*"] },
+  // Variable con los correos de Gmail del dueño de la app (se pone en el panel de Cloudflare,
+  // no aquí): OWNER_EMAILS. Secretos: GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, SESSION_SECRET.
+  "keep_vars": true,
   "d1_databases": [
     { "binding": "DB", "database_name": "checkpin-db", "database_id": "d684b6e5-c448-43ac-9980-1474450cba3a", "migrations_dir": "migrations" }
   ]

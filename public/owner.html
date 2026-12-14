@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>CheckPin · Panel del dueño</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 120 120%22%3E%3Crect x=%228%22 y=%228%22 width=%22104%22 height=%22104%22 rx=%2230%22 fill=%22%23061826%22/%3E%3Cpath d=%22M60 27c-13.3 0-24 10.4-24 23.4C36 67.5 60 92 60 92s24-24.5 24-41.6C84 37.4 73.3 27 60 27z%22 fill=%22%2319c2a8%22/%3E%3Cpath d=%22M49.5 50.5l7.5 7.5 14-14.5%22 fill=%22none%22 stroke=%22%23061826%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#061826;--ink:#eef6fb;--mut:#a9bfcd;--glass:rgba(255,255,255,.075);--line:rgba(255,255,255,.16);--teal:#19c2a8;--mint:#7ef0c9;--blue:#3a7bfd;--coral:#ff6f61;--amber:#ffc35c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+.sky{position:fixed;inset:0;overflow:hidden;z-index:0;pointer-events:none;background:radial-gradient(120% 80% at 50% 0%,#0b2a40 0%,#061826 60%)}
+.sky i{position:absolute;border-radius:50%;opacity:.5}
+.sky i:nth-child(1){width:60vmax;height:60vmax;left:-15vmax;top:-20vmax;background:radial-gradient(circle,#3a7bfd 0%,rgba(58,123,253,0) 65%);animation:fa 24s ease-in-out infinite alternate}
+.sky i:nth-child(2){width:55vmax;height:55vmax;right:-18vmax;top:10vmax;background:radial-gradient(circle,#19c2a8 0%,rgba(25,194,168,0) 65%);animation:fb 28s ease-in-out infinite alternate}
+.sky i:nth-child(3){width:40vmax;height:40vmax;left:25vmax;bottom:-22vmax;background:radial-gradient(circle,#ffc35c 0%,rgba(255,195,92,0) 65%);opacity:.22;animation:fa 32s ease-in-out infinite alternate-reverse}
+@keyframes fa{to{transform:translate(8vmax,6vmax) scale(1.1)}}
+@keyframes fb{to{transform:translate(-10vmax,-4vmax) scale(.92)}}
+.app{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:16px max(16px,3vw) 48px}
+.glass{background:var(--glass);border:1px solid var(--line);border-radius:22px;backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);box-shadow:0 20px 50px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.12)}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:12px 16px;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto}
+.brand svg{width:40px;height:40px;flex:none}
+.bname{font-family:Sora,Manrope,sans-serif;font-size:21px;font-weight:700;letter-spacing:-.02em}
+.tag{display:inline-block;margin-left:8px;padding:2px 10px;border-radius:999px;font:700 12px Manrope,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#2a1a00;background:linear-gradient(135deg,#ffe0a3,var(--amber));vertical-align:middle}
+.who{color:var(--mut);font-size:14px;font-weight:600}
+h1{font-size:clamp(28px,4vw,42px);line-height:1.08;margin:0 0 6px;font-weight:800;letter-spacing:-.01em}
+h2{font-size:20px;margin:0 0 12px;font-weight:700}
+p{margin:0}
+.mut{color:var(--mut)}.small{font-size:13px}
+.pad{padding:clamp(16px,2.5vw,28px)}
+.btn{min-height:44px;padding:0 16px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.08);cursor:pointer;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;transition:background .2s,transform .15s,box-shadow .2s}
+.btn:hover{background:rgba(255,255,255,.14);transform:translateY(-1px)}
+.btn:active{transform:scale(.97)}
+.btn.pri{border:0;color:#04201c;background:linear-gradient(135deg,var(--mint),var(--teal));box-shadow:0 8px 22px rgba(25,194,168,.3)}
+.btn.no{border:0;color:#2a0905;background:linear-gradient(135deg,#ff9a8a,var(--coral))}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+.btn[disabled]{opacity:.6;pointer-events:none}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input,select,textarea{min-height:44px;font-size:16px;background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:12px;padding:8px 12px;outline:none;transition:border-color .2s,background .2s;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--mint);background:rgba(255,255,255,.11)}
+select option{background:#0b2233}
+:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+.form{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+label{display:grid;gap:4px;font-size:14px;color:var(--mut);font-weight:600}
+label.full{grid-column:1/-1}
+.hint{font-weight:500;font-size:12.5px}
+.hide{display:none!important}
+section{animation:in .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes in{from{opacity:0;transform:translateY(12px)}}
+/* login */
+.gate{min-height:calc(100vh - 140px);display:grid;place-items:center}
+.gate .glass{max-width:460px;width:100%;text-align:center}
+.gate svg.big{width:84px;height:84px;margin:0 auto 14px;display:block;filter:drop-shadow(0 10px 30px rgba(25,194,168,.35))}
+.gbtn{width:100%;margin-top:22px;min-height:52px;font-size:16px;background:#fff;color:#1f1f1f;border:0}
+.gbtn:hover{background:#f1f3f4}
+.gbtn svg{width:20px;height:20px}
+.err{color:#ffb3a8;font-size:14px;margin-top:12px;min-height:20px}
+/* stats */
+.stats{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));margin:18px 0}
+.stat{padding:16px 18px}
+.stat b{display:block;font-size:32px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.stat span{color:var(--mut);font-size:14px;font-weight:600}
+.top{display:flex;flex-wrap:wrap;gap:14px;align-items:end;justify-content:space-between}
+.search{max-width:320px}
+/* companies */
+.list{display:grid;gap:12px}
+.co{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px 16px;border-radius:18px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);transition:transform .2s,background .2s}
+.co:hover{background:rgba(255,255,255,.08)}
+.co.off{opacity:.72}
+.ava{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-weight:800;color:#06202a;background:linear-gradient(135deg,var(--mint),var(--blue))}
+.co.off .ava{background:linear-gradient(135deg,#8a9aa6,#566874)}
+.co .nm{font-weight:800;font-size:17px}
+.co .meta{color:var(--mut);font-size:13.5px;display:flex;flex-wrap:wrap;gap:4px 14px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;padding:2px 10px;border-radius:999px;margin-left:8px;vertical-align:middle}
+.chip::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.chip.on{color:var(--mint);background:rgba(126,240,201,.12)}
+.chip.off{color:#ffb3a8;background:rgba(255,111,97,.14)}
+.code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink);background:rgba(255,255,255,.08);padding:0 6px;border-radius:6px}
+@media(max-width:700px){.co{grid-template-columns:auto minmax(0,1fr)}.co .acts{grid-column:1/-1}}
+.empty{text-align:center;padding:40px 16px;color:var(--mut)}
+/* modal */
+.modal{position:fixed;inset:0;z-index:30;display:none;place-items:center;background:rgba(2,10,16,.6);padding:16px;overflow:auto}
+.modal.on{display:grid}
+.modal .glass{max-width:560px;width:100%;background:rgba(10,36,52,.94);animation:in .3s cubic-bezier(.2,.8,.2,1)}
+.cred{display:grid;gap:8px;margin:14px 0;padding:14px;border-radius:14px;background:rgba(126,240,201,.08);border:1px solid rgba(126,240,201,.3)}
+.cred div{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.cred dt{color:var(--mut);font-weight:600;font-size:14px}
+.cred dd{margin:0;font-weight:800;word-break:break-all}
+.warn{font-size:13px;color:var(--amber);margin-top:6px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,calc(100% + 60px));visibility:hidden;z-index:40;max-width:min(560px,92vw);padding:14px 18px;transition:transform .35s cubic-bezier(.2,.8,.2,1),visibility .35s}
+.toast.on{transform:translate(-50%,0);visibility:visible}
+.spin{width:22px;height:22px;border-radius:50%;border:3px solid rgba(255,255,255,.2);border-top-color:var(--mint);animation:sp 1s linear infinite;margin:30px auto}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="sky" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="app">
+<header class="glass">
+  <div class="brand"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="lgP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7ef0c9"/><stop offset="1" stop-color="#19c2a8"/></linearGradient><linearGradient id="lgG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".32"/><stop offset="1" stop-color="#fff" stop-opacity=".06"/></linearGradient></defs><rect x="12" y="12" width="96" height="96" rx="28" fill="url(#lgG)" stroke="#fff" stroke-opacity=".4" stroke-width="2"/><path d="M60 27c-13.3 0-24 10.4-24 23.4C36 67.5 60 92 60 92s24-24.5 24-41.6C84 37.4 73.3 27 60 27z" fill="url(#lgP)"/><path d="M49.5 50.5l7.5 7.5 14-14.5" fill="none" stroke="#061826" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><div><span class="bname">CheckPin</span><span class="tag">Dueño</span></div></div>
+  <span class="who hide" id="who"></span>
+  <a class="btn sm hide" id="out" href="/auth/logout">Cerrar sesión</a>
+</header>
+
+<section id="gate" class="gate hide">
+  <div class="glass pad">
+    <svg class="big" viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="lgP2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7ef0c9"/><stop offset="1" stop-color="#19c2a8"/></linearGradient><linearGradient id="lgG2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".32"/><stop offset="1" stop-color="#fff" stop-opacity=".06"/></linearGradient></defs><rect x="12" y="12" width="96" height="96" rx="28" fill="url(#lgG2)" stroke="#fff" stroke-opacity=".4" stroke-width="2"/><path d="M60 27c-13.3 0-24 10.4-24 23.4C36 67.5 60 92 60 92s24-24.5 24-41.6C84 37.4 73.3 27 60 27z" fill="url(#lgP2)"/><path d="M49.5 50.5l7.5 7.5 14-14.5" fill="none" stroke="#061826" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <h1>Panel del dueño</h1>
+    <p class="mut">Aquí das de alta las empresas que usan CheckPin y su usuario administrador. Solo entra el correo de Gmail autorizado.</p>
+    <a class="btn gbtn" id="gbtn" href="/auth/google/start"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Continuar con Google</a>
+    <p class="err" id="gErr" role="alert"></p>
+  </div>
+</section>
+
+<main id="main" class="hide">
+  <section>
+    <div class="top">
+      <div><h1>Empresas</h1><p class="mut">Cada empresa tiene sus propios empleados, marcas y planilla, separados de las demás.</p></div>
+      <div class="bar"><input class="search" id="q" type="search" placeholder="Buscar empresa o correo" aria-label="Buscar empresa"><button class="btn pri" id="new">+ Nueva empresa</button></div>
+    </div>
+    <div class="stats">
+      <div class="glass stat"><b id="stT">0</b><span>Empresas</span></div>
+      <div class="glass stat"><b id="stA">0</b><span>Activas</span></div>
+      <div class="glass stat"><b id="stS">0</b><span>Suspendidas</span></div>
+      <div class="glass stat"><b id="stE">0</b><span>Empleados en total</span></div>
+    </div>
+    <div class="glass pad">
+      <div id="list" class="list"><div class="spin"></div></div>
+    </div>
+  </section>
+</main>
+</div>
+
+<div class="modal" id="mNew"><form class="glass pad" id="fNew" autocomplete="off">
+  <h2>Nueva empresa</h2>
+  <p class="mut small" style="margin-bottom:14px">Se crea la empresa y su usuario administrador. Con esos datos el cliente entra a la app.</p>
+  <div class="form">
+    <label class="full">Nombre de la empresa<input id="nName" required maxlength="120"></label>
+    <label>País de la planilla<select id="nCty"></select></label>
+    <label>Código de acceso <span class="hint">(opcional, se arma con el nombre)</span><input id="nCode" maxlength="24" placeholder="ej. importoys"></label>
+    <label>Nombre del administrador<input id="nAName" maxlength="120"></label>
+    <label>Correo del administrador<input id="nAEmail" type="email" required maxlength="160"></label>
+    <label class="full">Contraseña inicial <span class="hint">(déjala vacía y se genera una segura)</span><input id="nPass" type="text" minlength="8" maxlength="100"></label>
+    <label class="full">Notas internas <span class="hint">(plan, precio, teléfono…)</span><input id="nNotes" maxlength="500"></label>
+  </div>
+  <p class="err" id="nErr" role="alert"></p>
+  <div class="bar" style="justify-content:flex-end"><button class="btn" type="button" data-close>Cancelar</button><button class="btn pri" type="submit" id="nGo">Crear empresa</button></div>
+</form></div>
+
+<div class="modal" id="mCred"><div class="glass pad">
+  <h2 id="cT">Empresa creada</h2>
+  <p class="mut small">Envía estos datos al administrador de la empresa. Entra desde el enlace de la app con el código, su correo y la contraseña.</p>
+  <dl class="cred" id="cBox"></dl>
+  <p class="warn" id="cWarn">La contraseña solo se muestra esta vez. Cópiala ahora.</p>
+  <div class="bar" style="justify-content:flex-end;margin-top:12px"><button class="btn" id="cCopy">Copiar datos</button><button class="btn pri" data-close>Listo</button></div>
+</div></div>
+
+<div class="modal" id="mEdit"><form class="glass pad" id="fEdit" autocomplete="off">
+  <h2>Editar empresa</h2>
+  <div class="form" style="margin-top:8px">
+    <label class="full">Nombre de la empresa<input id="eName" required maxlength="120"></label>
+    <label>País de la planilla<select id="eCty"></select></label>
+    <label>Correo del administrador<input id="eAEmail" type="email" maxlength="160"></label>
+    <label class="full">Notas internas<input id="eNotes" maxlength="500"></label>
+  </div>
+  <p class="err" id="eErr" role="alert"></p>
+  <div class="bar" style="justify-content:space-between">
+    <button class="btn sm" type="button" id="eReset">Nueva contraseña</button>
+    <div class="bar"><button class="btn" type="button" data-close>Cancelar</button><button class="btn pri" type="submit">Guardar</button></div>
+  </div>
+</form></div>
+
+<div class="modal" id="mAsk"><div class="glass pad"><h2 id="aT"></h2><p class="mut" id="aB"></p><div class="bar" style="margin-top:18px;justify-content:flex-end"><button class="btn" data-close>Cancelar</button><button class="btn no" id="aOk">Confirmar</button></div></div></div>
+
+<div class="toast glass" id="toast" role="status"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CTY={SV:'El Salvador',GT:'Guatemala',HN:'Honduras',CR:'Costa Rica',PA:'Panamá',MX:'México',CO:'Colombia'};
+const opts=Object.entries(CTY).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');$('nCty').innerHTML=opts;$('eCty').innerHTML=opts;
+const ERR={config:'El acceso con Google aún no está configurado en Cloudflare (faltan las credenciales o tu correo).',state:'La sesión con Google expiró. Inténtalo de nuevo.',google:'Google no confirmó tu cuenta. Inténtalo de nuevo.',denied:'Ese correo de Google no tiene acceso al panel del dueño.'};
+let tt;function toast(m){$('toast').textContent=m;$('toast').classList.add('on');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('on'),4200)}
+async function api(path,opt={}){const r=await fetch(path,{...opt,headers:{'content-type':'application/json','x-checkpin':'1',...(opt.headers||{})}});let d={};try{d=await r.json()}catch(e){}if(!r.ok){const e=new Error(d.error||('Error '+r.status));e.status=r.status;e.data=d;throw e}return d}
+const open=id=>{$(id).classList.add('on');const f=$(id).querySelector('input,button');setTimeout(()=>f&&f.focus(),40)};
+const close=el=>el.closest('.modal').classList.remove('on');
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>close(b));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.modal.on').forEach(m=>m.classList.remove('on'))});
+let askCb;function ask(t,b,ok,cb){$('aT').textContent=t;$('aB').textContent=b;$('aOk').textContent=ok;askCb=cb;open('mAsk')}
+$('aOk').onclick=()=>{$('mAsk').classList.remove('on');askCb&&askCb()};
+
+let C=[];const appUrl=location.origin+'/';
+const ago=s=>{if(!s)return'nunca';const d=new Date(s.replace(' ','T')+'Z');return d.toLocaleDateString('es-419',{day:'numeric',month:'short',year:'numeric'})};
+function render(){
+  $('stT').textContent=C.length;$('stA').textContent=C.filter(c=>c.status==='active').length;$('stS').textContent=C.filter(c=>c.status!=='active').length;$('stE').textContent=C.reduce((a,c)=>a+(c.employees||0),0);
+  const q=$('q').value.trim().toLowerCase();const L=C.filter(c=>!q||[c.name,c.code,c.admin_email,c.contact_name].some(v=>(v||'').toLowerCase().includes(q)));
+  if(!C.length){$('list').innerHTML='<div class="empty"><h2>Aún no hay empresas</h2><p>Crea la primera con «Nueva empresa». Recibirás el código y la contraseña para enviarle al cliente.</p></div>';return}
+  if(!L.length){$('list').innerHTML='<div class="empty">Ninguna empresa coincide con la búsqueda.</div>';return}
+  $('list').innerHTML=L.map(c=>{const on=c.status==='active';return `<div class="co ${on?'':'off'}">
+    <div class="ava">${esc(c.name.split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase())}</div>
+    <div><div class="nm">${esc(c.name)}<span class="chip ${on?'on':'off'}">${on?'Activa':'Suspendida'}</span></div>
+      <div class="meta"><span>Código <span class="code">${esc(c.code)}</span></span><span>${esc(CTY[c.country]||c.country)}</span><span>Admin: ${esc(c.admin_email||'—')}</span><span>${c.employees||0} empleados</span><span>Último ingreso: ${ago(c.last_login_at)}</span>${c.notes?`<span>${esc(c.notes)}</span>`:''}</div></div>
+    <div class="acts bar"><button class="btn sm" data-edit="${c.id}">Editar</button><button class="btn sm ${on?'no':'pri'}" data-st="${c.id}">${on?'Suspender':'Activar'}</button></div></div>`}).join('');
+}
+$('q').oninput=render;
+async function loadList(){C=await api('/api/owner/companies');render()}
+
+$('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const c=C.find(x=>x.id===(b.dataset.edit||b.dataset.st));if(!c)return;
+  if(b.dataset.st){const on=c.status==='active';
+    ask(on?'Suspender '+c.name:'Activar '+c.name,on?'Sus usuarios ya no podrán entrar ni marcar. Los datos se conservan y puedes activarla cuando quieras.':'La empresa vuelve a tener acceso a la app.',on?'Suspender':'Activar',async()=>{
+      try{await api('/api/owner/companies/'+c.id,{method:'PATCH',body:JSON.stringify({status:on?'suspended':'active'})});await loadList();toast(on?'Empresa suspendida':'Empresa activada')}catch(err){toast(err.message)}})}
+  else{edit=c;$('eName').value=c.name;$('eCty').value=c.country;$('eAEmail').value=c.admin_email||'';$('eNotes').value=c.notes||'';$('eErr').textContent='';open('mEdit')}};
+
+let edit=null;
+$('fEdit').onsubmit=async e=>{e.preventDefault();try{await api('/api/owner/companies/'+edit.id,{method:'PATCH',body:JSON.stringify({name:$('eName').value,country:$('eCty').value,admin_email:$('eAEmail').value,notes:$('eNotes').value})});close($('fEdit'));await loadList();toast('Cambios guardados')}catch(err){$('eErr').textContent=err.message}};
+$('eReset').onclick=()=>{const c=edit;ask('Nueva contraseña para '+c.name,'Se genera una contraseña nueva para '+(c.admin_email||'el administrador')+'. La anterior deja de funcionar.','Generar',async()=>{
+  try{const r=await api('/api/owner/companies/'+c.id+'/reset-password',{method:'POST',body:'{}'});$('mEdit').classList.remove('on');showCred('Contraseña nueva',c.name,c.code,c.admin_email,r.password)}catch(err){toast(err.message)}})};
+
+$('new').onclick=()=>{$('fNew').reset();$('nCty').value='SV';$('nErr').textContent='';open('mNew')};
+$('fNew').onsubmit=async e=>{e.preventDefault();$('nGo').disabled=true;$('nErr').textContent='';
+  try{const r=await api('/api/owner/companies',{method:'POST',body:JSON.stringify({name:$('nName').value,country:$('nCty').value,code:$('nCode').value,admin_name:$('nAName').value,admin_email:$('nAEmail').value,admin_password:$('nPass').value,notes:$('nNotes').value})});
+    close($('fNew'));await loadList();showCred('Empresa creada',r.name,r.code,r.admin_email,r.password||$('nPass').value)}
+  catch(err){$('nErr').textContent=err.message}finally{$('nGo').disabled=false}};
+
+let credTxt='';
+function showCred(title,name,code,email,pass){$('cT').textContent=title;
+  const rows=[['Empresa',name],['Enlace de la app',appUrl],['Código de empresa',code],['Correo',email],['Contraseña',pass]];
+  $('cBox').innerHTML=rows.map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');
+  credTxt='CheckPin · '+name+'\n'+rows.slice(1).map(([k,v])=>k+': '+v).join('\n');open('mCred')}
+$('cCopy').onclick=async()=>{try{await navigator.clipboard.writeText(credTxt);toast('Datos copiados')}catch(e){toast('No se pudo copiar; selecciónalos a mano.')}};
+
+(async()=>{
+  const e=new URLSearchParams(location.search).get('error');if(e){history.replaceState(null,'','/owner')}
+  try{const me=await api('/api/owner/me');$('who').textContent=me.email;['who','out','main'].forEach(id=>$(id).classList.remove('hide'));await loadList()}
+  catch(err){$('gate').classList.remove('hide');if(e)$('gErr').textContent=ERR[e]||'No se pudo iniciar sesión.';else if(err.data&&err.data.configured===false)$('gErr').textContent=ERR.config}
+})();
+}
+</script>
+</body>
+</html>

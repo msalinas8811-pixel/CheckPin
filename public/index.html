@@ -139,6 +139,15 @@ body.admin .role{color:var(--amber);background:rgba(255,195,92,.1);border-color:
 body:not(.admin) .adm,body.admin .emp-o{display:none}
 .modal form.glass{max-width:380px;width:100%;background:rgba(10,36,52,.92)}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid rgba(255,255,255,.1)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:9em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:8.5em;margin-inline-start:-9em;color:var(--mut)}.stack td:empty{display:none}.stack tfoot td{padding-inline-start:9em}}
+.sync{width:10px;height:10px;border-radius:50%;background:var(--mint);box-shadow:0 0 0 4px rgba(126,240,201,.18);flex:none;transition:background .3s}
+.sync.wait{background:var(--amber);box-shadow:0 0 0 4px rgba(255,195,92,.18)}
+.sync.off{background:var(--coral);box-shadow:0 0 0 4px rgba(255,111,97,.2)}
+#gate{background:radial-gradient(120% 80% at 50% 0%,#0b2a40 0%,#061826 70%);z-index:50}
+#gate form{max-width:420px}
+#gate svg{width:72px;height:72px;display:block;margin:0 auto 10px;filter:drop-shadow(0 10px 30px rgba(25,194,168,.35))}
+#gate h2{text-align:center;font-size:24px}
+#gate input{width:100%}
+.cobox{display:grid;gap:4px;margin-top:18px;padding:14px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -149,7 +158,7 @@ body:not(.admin) .adm,body.admin .emp-o{display:none}
 <header class="glass">
   <div class="brand">
     <svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="lgP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7ef0c9"/><stop offset="1" stop-color="#19c2a8"/></linearGradient><linearGradient id="lgG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".32"/><stop offset="1" stop-color="#fff" stop-opacity=".06"/></linearGradient></defs><rect x="12" y="12" width="96" height="96" rx="28" fill="url(#lgG)" stroke="#fff" stroke-opacity=".4" stroke-width="2"/><path d="M60 27c-13.3 0-24 10.4-24 23.4C36 67.5 60 92 60 92s24-24.5 24-41.6C84 37.4 73.3 27 60 27z" fill="url(#lgP)"/><path d="M49.5 50.5l7.5 7.5 14-14.5" fill="none" stroke="#061826" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    <div><span class="bname">CheckPin</span><div class="biz" id="bizName"></div></div>
+    <div><span class="bname">CheckPin</span><div class="biz" id="bizName"></div></div><span class="sync wait" id="sync" role="img" aria-label="Estado de guardado"></span>
   </div>
   <nav id="nav">
     <div class="seg" id="lang" role="group" aria-label="Idioma / Language"><button type="button" data-l="es">ES</button><button type="button" data-l="en">EN</button></div>
@@ -255,7 +264,6 @@ body:not(.admin) .adm,body.admin .emp-o{display:none}
         <label>Longitud<input id="sLng" inputmode="decimal"></label>
         <label>Radio permitido (metros)<input id="sRad" type="number" min="20" step="10"></label>
         <label>País<select id="sCty"></select></label>
-        <label>PIN del administrador<input id="sAdm" maxlength="6" inputmode="numeric"></label>
         <label class="full">Ubicación para pruebas<select id="sDemo"><option value="real">Usar GPS real del dispositivo</option><option value="in">Simular que estoy en el negocio</option><option value="out">Simular que estoy lejos (800 m)</option></select></label>
       </div>
       <div class="bar" style="margin-top:16px">
@@ -264,6 +272,7 @@ body:not(.admin) .adm,body.admin .emp-o{display:none}
         <button class="btn no" id="sReset">Reiniciar datos de ejemplo</button>
       </div>
       <p class="note">En esta vista previa el navegador puede bloquear el GPS; por eso viene activada la simulación. Al publicar la app en su propio dominio, el GPS real funciona.</p>
+      <div class="cobox"><b>Cuenta de la empresa</b><span class="mut small"><span id="coName"></span> · código <b id="coCode"></b> · <span id="coUser"></span></span><span class="mut small">Los datos se guardan en la nube y se ven en todos los dispositivos de la empresa.</span><div class="bar" style="margin-top:8px"><button class="btn sm" id="sOut">Cerrar sesión de la empresa</button></div></div>
     </div>
     <div class="glass pad">
       <div class="bar" style="justify-content:space-between"><h2 id="rTitle" style="margin:0">Reglas</h2><span id="rTag"></span></div>
@@ -275,7 +284,10 @@ body:not(.admin) .adm,body.admin .emp-o{display:none}
 </div>
 
 <div class="toast glass" id="toast" role="status"><span id="tTxt"></span><button class="btn sm hide" id="tUndo">Deshacer</button></div>
-<div class="modal" id="login"><form class="glass pad" id="lf"><h2>Panel del administrador</h2><p class="mut">Escribe el PIN de administrador. En el ejemplo es 0000.</p><input id="lPin" type="password" inputmode="numeric" maxlength="6" aria-label="PIN de administrador" class="pin" style="margin-top:14px;width:100%"><p class="small" id="lErr" style="color:#ff9a8a;min-height:20px;margin-top:6px"></p><div class="bar" style="justify-content:flex-end"><button class="btn" type="button" id="lNo">Cancelar</button><button class="btn pri" type="submit">Entrar</button></div></form></div>
+<div class="modal" id="gate"><form class="glass pad" id="gf" autocomplete="on"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="lgP3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7ef0c9"/><stop offset="1" stop-color="#19c2a8"/></linearGradient><linearGradient id="lgG3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".32"/><stop offset="1" stop-color="#fff" stop-opacity=".06"/></linearGradient></defs><rect x="12" y="12" width="96" height="96" rx="28" fill="url(#lgG3)" stroke="#fff" stroke-opacity=".4" stroke-width="2"/><path d="M60 27c-13.3 0-24 10.4-24 23.4C36 67.5 60 92 60 92s24-24.5 24-41.6C84 37.4 73.3 27 60 27z" fill="url(#lgP3)"/><path d="M49.5 50.5l7.5 7.5 14-14.5" fill="none" stroke="#061826" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><h2>Entrar a CheckPin</h2><p class="mut small" style="text-align:center;margin-bottom:14px">Usa los datos que te dio CheckPin. Este dispositivo queda vinculado a tu empresa para que tus empleados marquen.</p>
+<div class="form" style="grid-template-columns:1fr"><label>Código de empresa<input id="gCode" autocomplete="organization" autocapitalize="none" required></label><label>Correo del administrador<input id="gEmail" type="email" autocomplete="username" required></label><label>Contraseña<input id="gPass" type="password" autocomplete="current-password" required></label></div>
+<p class="small" id="gErr" role="alert" style="color:#ff9a8a;min-height:20px;margin-top:8px"></p><button class="btn pri" id="gGo" type="submit" style="width:100%">Entrar</button></form></div>
+<div class="modal" id="login"><form class="glass pad" id="lf"><h2>Panel del administrador</h2><p class="mut">Escribe la contraseña del administrador de la empresa.</p><input id="lPin" type="password" autocomplete="current-password" maxlength="100" aria-label="Contraseña del administrador" style="margin-top:14px;width:100%"><p class="small" id="lErr" style="color:#ff9a8a;min-height:20px;margin-top:6px"></p><div class="bar" style="justify-content:flex-end"><button class="btn" type="button" id="lNo">Cancelar</button><button class="btn pri" type="submit">Entrar</button></div></form></div>
 <div class="modal" id="adjM"><form class="glass pad" id="adjF" style="max-width:520px"><h2 id="adjT">Ajustes de la quincena</h2><p class="mut small" id="adjS"></p>
 <div class="form" style="margin-top:12px">
 <label>Días pagados<input id="a-dias" type="number" min="0" max="15" step="1"></label>
@@ -300,7 +312,12 @@ const EN={
 'Ubicación del negocio y país cuyas reglas aplica la planilla.':'Business location and the country whose rules payroll applies.','Nombre del negocio':'Business name','Latitud':'Latitude','Longitud':'Longitude','Radio permitido (metros)':'Allowed radius (meters)','País':'Country','PIN del administrador':'Admin PIN','Ubicación para pruebas':'Location for testing','Usar GPS real del dispositivo':'Use the device\'s real GPS','Simular que estoy en el negocio':'Simulate being at the business','Simular que estoy lejos (800 m)':'Simulate being away (800 m)','Guardar':'Save','Usar mi ubicación actual':'Use my current location','Reiniciar datos de ejemplo':'Reset sample data',
 'En esta vista previa el navegador puede bloquear el GPS; por eso viene activada la simulación. Al publicar la app en su propio dominio, el GPS real funciona.':'In this preview the browser may block GPS, so simulation is on. Once the app is published on its own domain, real GPS works.',
 'Reglas':'Rules','Deshacer':'Undo','Escribe el PIN de administrador. En el ejemplo es 0000.':'Enter the admin PIN. In the sample it is 0000.','Cancelar':'Cancel','Entrar':'Enter','Confirmar':'Confirm','Ajustes de la quincena':'Pay period adjustments','Días pagados':'Days paid','Forma de descuento':'Deduction type','De ley (ISSS y AFP)':'Statutory (ISSS and AFP)','Bonos o comisiones':'Bonuses or commissions','Descuento por faltas':'Absence deduction','Adelantos o préstamos':'Advances or loans','Nota en la boleta':'Note on payslip','Las horas extra no se escriben aquí: entran solas cuando el supervisor las aprueba.':'Overtime is not entered here: it flows in automatically once the supervisor approves it.',
-'PIN incorrecto.':'Wrong PIN.','Volviste al panel del empleado':'Back to the employee panel','PIN incorrecto. En el ejemplo es 1234.':'Wrong PIN. In the sample it is 1234.',
+'PIN incorrecto.':'Wrong PIN.','Contraseña incorrecta.':'Wrong password.','Escribe la contraseña del administrador de la empresa.':'Enter the company admin password.','Contraseña del administrador':'Admin password',
+'Entrar a CheckPin':'Sign in to CheckPin','Usa los datos que te dio CheckPin. Este dispositivo queda vinculado a tu empresa para que tus empleados marquen.':'Use the details CheckPin gave you. This device stays linked to your company so your employees can clock in.','Código de empresa':'Company code','Correo del administrador':'Admin email','Contraseña':'Password',
+'Código de empresa, correo o contraseña incorrectos.':'Wrong company code, email or password.','Esta empresa está suspendida. Contacta a CheckPin.':'This company is suspended. Contact CheckPin.','No se pudo entrar.':'Could not sign in.','Sin conexión. Conéctate a internet para entrar.':'Offline. Connect to the internet to sign in.',
+'Cuenta de la empresa':'Company account','código':'code','Los datos se guardan en la nube y se ven en todos los dispositivos de la empresa.':'Data is saved in the cloud and shared across all of the company\'s devices.','Cerrar sesión de la empresa':'Sign out of the company',
+'Este dispositivo dejará de estar vinculado a {a}. Para volver a usarlo hay que entrar con el código, el correo y la contraseña.':'This device will no longer be linked to {a}. To use it again, sign in with the code, email and password.',
+'Guardado en la nube':'Saved to the cloud','Sin conexión: se guardará al volver':'Offline: will save when back online','Guardando…':'Saving…','Estado de guardado':'Save status','Volviste al panel del empleado':'Back to the employee panel','PIN incorrecto. En el ejemplo es 1234.':'Wrong PIN. In the sample it is 1234.',
 'En turno ahora':'On shift now','Marcaron hoy':'Clocked in today','{a} de {b}':'{a} of {b}','Sin marcar hoy':'Not clocked in today','Extra por aprobar':'Overtime to approve','Entró {a} · {b} h en turno':'In at {a} · {b} h on shift',' · ya pasa de su jornada':' · past regular hours','Nadie está en turno ahora.':'Nobody is on shift right now.','Sin marcar hoy: {a}':'Not clocked in today: {a}','Entrada {a}':'In {a}',' a {a} m':' at {a} m',' · Salida {a}':' · Out {a}','En turno':'On shift','Sin marcas hoy.':'No punches today.',
 'en turno':'on shift','aprobada':'approved','rechazada':'rejected','pendiente':'pending','Semana: {a} h normales a planilla, {b} h extra registradas.':'Week: {a} regular hours to payroll, {b} overtime hours logged.',
 'Verificando ubicación…':'Checking location…','No se pudo leer el GPS. Activa la ubicación o usa la simulación en Ajustes.':'Could not read GPS. Turn on location or use simulation in Settings.','Fuera del área: estás a {a} m (máximo {b} m)':'Outside the area: you are {a} m away (max {b} m)','Dentro del área · {a} m del negocio':'Inside the area · {a} m from the business',' (simulado)':' (simulated)','Entrada registrada, {a}: {b}':'Clocked in, {a}: {b}','Salida {a} · {b} h normales a planilla':'Clocked out {a} · {b} regular hours to payroll',' · {a} h extra enviadas a aprobación':' · {a} overtime hours sent for approval',
@@ -322,7 +339,7 @@ let LANG='es';try{const l=localStorage.getItem('asist.lang');LANG=l==='en'||l===
 const LOC=()=>LANG==='en'?'en-US':'es';
 function t(s,v){let o=LANG==='en'&&EN[s]!=null?EN[s]:s;if(v)for(const k in v)o=o.split('{'+k+'}').join(v[k]);return o}
 function applyStatic(){STATIC.forEach(([n,orig,attr])=>{if(attr){n.setAttribute(attr,t(orig))}else{const k=orig.trim();n.nodeValue=orig.replace(k,t(k))}});document.documentElement.lang=LANG;document.title='CheckPin';document.querySelectorAll('#lang button').forEach(b=>b.classList.toggle('on',b.dataset.l===LANG))}
-const KEY='asist.v1';
+let KEY='asist.v1';
 const COLORS=['#7ef0c9','#9cc3ff','#ffb4a8','#ffd88a','#c9f27a','#a8e6ff','#f5b8e0'];
 const COUNTRIES={
  SV:{name:'El Salvador',cur:'USD',daily:8,weekly:44,ot:100,brk:60,minWage:408.80,ver:true,
@@ -353,7 +370,35 @@ const monday=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());cons
 const rate=e=>e.salary/30/R().daily;
 const dt=(s,o)=>parseYmd(s).toLocaleDateString(LOC(),o);
 
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+/* ---------- nube (D1): cada empresa guarda sus datos en el servidor ---------- */
+let CO=null,VER=0,BASE=null,dirty=false,pushing=false,pushT=null;
+const clone=o=>JSON.parse(JSON.stringify(o));
+const API=(p,o={})=>fetch(p,{...o,headers:{'content-type':'application/json','x-checkpin':'1'}});
+function setSync(st){const el=$('sync');if(!el)return;el.className='sync '+st;el.title=t(st==='ok'?'Guardado en la nube':st==='off'?'Sin conexión: se guardará al volver':'Guardando…')}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(!CO)return;dirty=true;setSync('wait');clearTimeout(pushT);pushT=setTimeout(push,500)}
+async function push(){if(pushing){clearTimeout(pushT);pushT=setTimeout(push,700);return}if(!dirty)return;pushing=true;dirty=false;const snap=clone(S);
+  try{const r=await API('/api/state',{method:'PUT',body:JSON.stringify({data:snap,version:VER})});const d=await r.json().catch(()=>({}));
+    if(r.ok){VER=d.version;BASE=snap;if(!dirty)setSync('ok')}
+    else if(r.status===409){const m=merge(BASE||{},S,d.data||{});VER=d.version;BASE=d.data;replaceS(m);dirty=true;pushT=setTimeout(push,60)}
+    else if(r.status===401){showGate()}
+    else{dirty=true;setSync('off');pushT=setTimeout(push,6000)}}
+  catch(e){dirty=true;setSync('off');pushT=setTimeout(push,6000)}finally{pushing=false}}
+/* combinación de tres vías (base, local, servidor) cuando dos dispositivos guardan a la vez */
+function mergeArr(b,l,r){const B=new Map(b.map(x=>[x.id,JSON.stringify(x)])),L=new Map(l.map(x=>[x.id,x]));
+  const out=r.filter(x=>!(B.has(x.id)&&!L.has(x.id))).map(x=>{const lx=L.get(x.id);return lx&&JSON.stringify(lx)!==B.get(x.id)?lx:x});
+  const ids=new Set(out.map(x=>x.id));l.forEach(x=>{if(!ids.has(x.id)&&!B.has(x.id))out.push(x)});return out}
+function mergeObj(b,l,r){const out={...r};for(const k in b)if(!(k in l))delete out[k];for(const k in l)if(JSON.stringify(l[k])!==JSON.stringify(b[k]))out[k]=l[k];return out}
+function merge(b,l,r){const out={...r};for(const k of new Set([...Object.keys(l),...Object.keys(b)])){const bv=b[k],lv=l[k];
+  if(Array.isArray(lv)&&lv.every(x=>x&&x.id!=null))out[k]=mergeArr(Array.isArray(bv)?bv:[],lv,Array.isArray(r[k])?r[k]:[]);
+  else if(k==='adj')out[k]=mergeObj(bv||{},lv||{},r[k]||{});
+  else if(JSON.stringify(lv)!==JSON.stringify(bv))out[k]=lv}return out}
+function replaceS(n){for(const k of Object.keys(S))delete S[k];Object.assign(S,n);normalize();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const curView=()=>(VIEWS.find(x=>$('v-'+x).classList.contains('on'))||'marcar');
+async function pull(){if(!CO||dirty||pushing||document.hidden)return;if(!['marcar','equipo','aprobaciones'].includes(curView())||document.querySelector('.modal.on'))return;
+  try{const r=await API('/api/state');if(r.status===401)return showGate();const d=await r.json();
+    if(d.data&&d.version!==VER&&!dirty&&!pushing){VER=d.version;BASE=clone(d.data);replaceS(d.data);refreshBadges();route();setSync('ok')}}catch(e){setSync('off')}}
+function fresh(){return{country:CO.company.country||'SV',demo:'real',adminPin:'',adj:{},biz:{name:CO.company.name,lat:13.69890,lng:-89.19110,rad:150},rules:JSON.parse(JSON.stringify(COUNTRIES)),emps:[],marks:[],ot:[]}}
+function showGate(msg){clearTimeout(pushT);$('gErr').textContent=msg||'';$('gate').classList.add('on');setTimeout(()=>$('gCode').focus(),60)}
 function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.emps)return s}catch(e){}return null}
 
 function distM(a,b){const r=6371000,k=Math.PI/180,dl=(b.lat-a.lat)*k,dn=(b.lng-a.lng)*k;const x=Math.sin(dl/2)**2+Math.cos(a.lat*k)*Math.cos(b.lat*k)*Math.sin(dn/2)**2;return 2*r*Math.asin(Math.sqrt(x))}
@@ -416,7 +461,8 @@ $('mOk').onclick=()=>{$('modal').classList.remove('on');mcb&&mcb()};
 function openLogin(){$('lPin').value='';$('lErr').textContent='';$('login').classList.add('on');setTimeout(()=>$('lPin').focus(),50)}
 $('toAdm').onclick=openLogin;
 $('lNo').onclick=()=>{$('login').classList.remove('on')};
-$('lf').onsubmit=ev=>{ev.preventDefault();if($('lPin').value===S.adminPin){setAdm(true);$('login').classList.remove('on');sel=null;if(location.hash==='#equipo')route();else location.hash='equipo'}else{$('lErr').textContent=t('PIN incorrecto.');$('lf').classList.add('shake');setTimeout(()=>$('lf').classList.remove('shake'),500)}};
+$('lf').onsubmit=async ev=>{ev.preventDefault();let ok=false;try{const r=await API('/api/unlock',{method:'POST',body:JSON.stringify({password:$('lPin').value})});ok=r.ok;if(r.status===401&&!ok){}}catch(e){$('lErr').textContent=t('Sin conexión. Conéctate a internet para entrar.');return}
+  if(ok){setAdm(true);$('login').classList.remove('on');sel=null;if(location.hash==='#equipo')route();else location.hash='equipo'}else{$('lErr').textContent=t('Contraseña incorrecta.');$('lf').classList.add('shake');setTimeout(()=>$('lf').classList.remove('shake'),500)}};
 $('toEmp').onclick=()=>{setAdm(false);if(location.hash==='#marcar')route();else location.hash='marcar';toast(t('Volviste al panel del empleado'))};
 
 /* ---------- marcar ---------- */
@@ -653,7 +699,7 @@ $('addE').onclick=()=>{const e={id:'e'+uid(),name:t('Nuevo empleado'),role:t('Pu
 
 /* ---------- ajustes ---------- */
 function rAj(){
-  $('sName').value=S.biz.name;$('sLat').value=S.biz.lat;$('sLng').value=S.biz.lng;$('sRad').value=S.biz.rad;$('sDemo').value=S.demo;$('sAdm').value=S.adminPin;
+  $('sName').value=S.biz.name;$('sLat').value=S.biz.lat;$('sLng').value=S.biz.lng;$('sRad').value=S.biz.rad;$('sDemo').value=S.demo;
   $('sCty').innerHTML=Object.entries(S.rules).map(([k,c])=>`<option value="${k}"${k===S.country?' selected':''}>${esc(CN(c))}</option>`).join('');
   rRules();
 }
@@ -667,7 +713,7 @@ $('sCty').onchange=rRules;
 $('sSave').onclick=()=>{const k=$('sCty').value,r=S.rules[k];
   const lat=parseFloat($('sLat').value),lng=parseFloat($('sLng').value),rad=parseInt($('sRad').value);
   if(isNaN(lat)||isNaN(lng)||Math.abs(lat)>90||Math.abs(lng)>180){toast(t('Revisa la latitud y longitud.'));return}
-  S.biz={name:$('sName').value.trim()||t('Mi negocio'),lat,lng,rad:Math.max(20,rad||150)};S.demo=$('sDemo').value;S.country=k;const ap=$('sAdm').value.trim();let bad=false;if(/^\d{4,6}$/.test(ap))S.adminPin=ap;else bad=true;
+  S.biz={name:$('sName').value.trim()||t('Mi negocio'),lat,lng,rad:Math.max(20,rad||150)};S.demo=$('sDemo').value;S.country=k;let bad=false;
   ['daily','weekly','ot','brk'].forEach(f=>{const v=parseFloat($('r-'+f).value);if(!isNaN(v)&&v>=0)r[f]=v});
   r.ded.forEach((d,i)=>{const v=parseFloat($('d-'+i).value);if(!isNaN(v)&&v>=0)d.p=v});
   save();refreshBadges();rAj();toast(t(bad?'El PIN de administrador debe tener de 4 a 6 dígitos.':'Ajustes guardados. Aplican a las próximas marcas y a la planilla.'))};
@@ -676,11 +722,30 @@ $('sHere').onclick=()=>{if(!navigator.geolocation){toast(t('Este navegador no da
 $('sReset').onclick=()=>ask(t('Reiniciar datos'),t('Se borrarán empleados, marcas y aprobaciones de este navegador y se cargarán los datos de ejemplo.'),()=>{seed();sel=null;cur=null;refreshBadges();rAj();toast(t('Datos de ejemplo cargados'))});
 
 /* ---------- start ---------- */
-S=load();if(!S)seed();
-if(!S.adminPin)S.adminPin='0000';if(!S.adj)S.adj={};if(S.rules.SV&&S.rules.SV.ded[1]&&!S.rules.SV.ded[1].cap)S.rules.SV.ded[1].cap=7045.06;
+function normalize(){
+if(!S.adj)S.adj={};if(!S.rules)S.rules={};if(!S.emps)S.emps=[];if(!S.marks)S.marks=[];if(!S.ot)S.ot=[];
 for(const k in COUNTRIES)if(!S.rules[k])S.rules[k]=JSON.parse(JSON.stringify(COUNTRIES[k]));
+if(S.rules.SV&&S.rules.SV.ded[1]&&!S.rules.SV.ded[1].cap)S.rules.SV.ded[1].cap=7045.06;}
+let started=false;
+function start(){normalize();if(started){refreshBadges();route();return}started=true;
 applyStatic();tick();setInterval(tick,1000);setInterval(()=>{if($('v-marcar').classList.contains('on'))rMarcar();if($('v-equipo').classList.contains('on'))rEquipo()},60000);
 refreshBadges();window.addEventListener('hashchange',route);route();
+setInterval(pull,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)pull()});window.addEventListener('online',()=>{if(dirty)push();else pull()});}
+async function boot(){let r;
+  try{r=await API('/api/session')}catch(e){const c=localStorage.getItem('checkpin.co');if(c){try{CO=JSON.parse(c);KEY='checkpin.'+CO.company.id;S=load()}catch(_){}}if(S){start();setSync('off')}else{applyStatic();showGate(t('Sin conexión. Conéctate a internet para entrar.'))}return}
+  if(r.status===401){applyStatic();showGate();return}
+  CO=await r.json();KEY='checkpin.'+CO.company.id;try{localStorage.setItem('checkpin.co',JSON.stringify(CO))}catch(e){}
+  $('coName').textContent=CO.company.name;$('coUser').textContent=CO.user.email;$('coCode').textContent=CO.company.code;
+  const st=await (await API('/api/state')).json();
+  if(st.data){S=st.data;VER=st.version;BASE=clone(st.data);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}start();setSync('ok')}
+  else{S=fresh();VER=0;BASE=null;start();save()}}
+$('gf').onsubmit=async ev=>{ev.preventDefault();$('gGo').disabled=true;$('gErr').textContent='';
+  try{const r=await API('/api/login',{method:'POST',body:JSON.stringify({code:$('gCode').value,email:$('gEmail').value,password:$('gPass').value})});const d=await r.json().catch(()=>({}));
+    if(r.ok){location.reload();return}$('gErr').textContent=t(r.status===401?'Código de empresa, correo o contraseña incorrectos.':r.status===403?'Esta empresa está suspendida. Contacta a CheckPin.':(d.error||'No se pudo entrar.'));$('gf').classList.add('shake');setTimeout(()=>$('gf').classList.remove('shake'),500)}
+  catch(e){$('gErr').textContent=t('Sin conexión. Conéctate a internet para entrar.')}finally{$('gGo').disabled=false}};
+$('sOut').onclick=()=>ask(t('Cerrar sesión de la empresa'),t('Este dispositivo dejará de estar vinculado a {a}. Para volver a usarlo hay que entrar con el código, el correo y la contraseña.',{a:CO?CO.company.name:''}),async()=>{
+  if(dirty)await push();try{await API('/api/logout',{method:'POST'})}catch(e){}try{localStorage.removeItem(KEY);localStorage.removeItem('checkpin.co');sessionStorage.removeItem('asist.adm')}catch(e){}location.reload()});
+boot();
 }
 </script>
 </body>
