@@ -275,6 +275,7 @@ async function companyLogin(req: Request, env: Env) {
 
 async function companyApi(req: Request, env: Env, path: string, ctx: CompanyCtx) {
   if (path === "/api/session") return json(ctx);
+  if (path === "/api/forms") return adminFormApi(req, env, ctx, new URL(req.url));
 
   if (path === "/api/unlock" && req.method === "POST") {
     const { password } = await body<{ password?: string }>(req);
@@ -410,6 +411,113 @@ async function kioskApi(req: Request, env: Env, token: string, action: string | 
   return err(404, "not found");
 }
 
+
+// ---------- formulario del empleado ----------
+const FORM_FIELDS = ["nombre", "nacimiento", "telefono", "dui", "nit", "isss", "afp", "estadoCivil", "correo", "direccion", "municipio",
+  "departamento", "e1n", "e1p", "e1t", "e2n", "e2p", "e2t", "intro", "estudios"];
+const DOC_KEYS = ["foto", "duiF", "duiR", "nit", "antecedentes", "solvencia"];
+const MAX_FORM_BYTES = 1_900_000;
+
+function cleanForm(raw: Record<string, unknown>) {
+  const d: Record<string, unknown> = {};
+  for (const k of FORM_FIELDS) d[k] = str(raw[k], k === "intro" || k === "estudios" || k === "direccion" ? 1500 : 160);
+  const jobs = Array.isArray(raw.trabajos) ? raw.trabajos.slice(0, 8) : [];
+  d.trabajos = jobs.map((j: Record<string, unknown>) => ({
+    empresa: str(j?.empresa, 120), puesto: str(j?.puesto, 120), desde: str(j?.desde, 20), hasta: str(j?.hasta, 20),
+    motivo: str(j?.motivo, 300), tel: str(j?.tel, 40),
+  }));
+  return d;
+}
+
+async function formByToken(env: Env, token: string) {
+  return env.DB.prepare(
+    `SELECT f.token, f.company_id, f.emp_id, f.data, f.docs, f.status, f.submitted_at, c.name AS cname, c.status AS cstatus
+       FROM employee_forms f JOIN companies c ON c.id = f.company_id WHERE f.token = ?`
+  ).bind(token).first<Record<string, string>>();
+}
+
+const docMeta = (docs: Record<string, { name: string; type: string; data?: string }>) =>
+  Object.fromEntries(Object.entries(docs).map(([k, v]) => [k, { name: v.name, type: v.type }]));
+
+async function publicFormApi(req: Request, env: Env, token: string) {
+  const f = await formByToken(env, token);
+  if (!f) return err(404, "Enlace no válido.");
+  if (f.cstatus !== "active") return err(403, "Esta empresa está suspendida.");
+  const st = await env.DB.prepare("SELECT data, version FROM company_state WHERE company_id = ?").bind(f.company_id).first<{ data: string; version: number }>();
+  const S = st ? (JSON.parse(st.data) as State) : null;
+  const e = S?.emps.find((x) => x.id === f.emp_id);
+  if (!e) return err(404, "Este enlace ya no está activo. Pide uno nuevo a tu empresa.");
+
+  if (req.method === "GET") {
+    const prev = f.data ? JSON.parse(f.data) : {
+      nombre: e.name, dui: e.doc, nit: e.nit, isss: e.isss, afp: e.afp, telefono: e.phone, correo: e.email, trabajos: [],
+    };
+    return json({ company: f.cname, data: prev, docs: docMeta(f.docs ? JSON.parse(f.docs) : {}), status: f.status, submitted_at: f.submitted_at });
+  }
+
+  if (req.method === "POST") {
+    const text = await req.text();
+    if (text.length > MAX_FORM_BYTES + 50_000) return err(413, "Los archivos pesan demasiado. Usa fotos más livianas.");
+    let b: { data?: Record<string, unknown>; docs?: Record<string, { name?: string; type?: string; data?: string } | null> };
+    try { b = JSON.parse(text); } catch { return err(400, "Datos inválidos."); }
+    const d = cleanForm(b.data || {});
+    if (!d.nombre || !d.telefono || !d.dui) return err(400, "Completa nombre, teléfono y documento de identidad.");
+    const docs: Record<string, { name: string; type: string; data: string }> = f.docs ? JSON.parse(f.docs) : {};
+    for (const k of DOC_KEYS) {
+      const v = b.docs?.[k];
+      if (v === null) delete docs[k];
+      else if (v && typeof v.data === "string" && /^data:(image\/(jpeg|png|webp)|application\/pdf);base64,/.test(v.data))
+        docs[k] = { name: str(v.name, 120) || k, type: v.data.slice(5, v.data.indexOf(";")), data: v.data };
+    }
+    const docsJson = JSON.stringify(docs);
+    if (docsJson.length + JSON.stringify(d).length > MAX_FORM_BYTES) return err(413, "Los archivos pesan demasiado. Usa fotos más livianas.");
+    const at = new Date().toISOString().slice(0, 19).replace("T", " ");
+    await env.DB.prepare("UPDATE employee_forms SET data = ?, docs = ?, status = 'submitted', submitted_at = ? WHERE token = ?")
+      .bind(JSON.stringify(d), docsJson, at, token).run();
+
+    // Copia los datos principales al expediente del empleado.
+    const emerg = [[d.e1n, d.e1p, d.e1t], [d.e2n, d.e2p, d.e2t]]
+      .filter((c) => c[0]).map((c) => `${c[0]}${c[1] ? ` (${c[1]})` : ""}${c[2] ? ` ${c[2]}` : ""}`).join(" · ");
+    for (let attempt = 0; attempt < 4; attempt++) {
+      const row = await env.DB.prepare("SELECT data, version FROM company_state WHERE company_id = ?").bind(f.company_id).first<{ data: string; version: number }>();
+      if (!row) break;
+      const S2 = JSON.parse(row.data) as State;
+      const e2 = S2.emps.find((x) => x.id === f.emp_id);
+      if (!e2) break;
+      Object.assign(e2, {
+        name: d.nombre, doc: d.dui, nit: d.nit || e2.nit, isss: d.isss || e2.isss, afp: d.afp || e2.afp,
+        phone: d.telefono, email: d.correo || e2.email, emerg: emerg || e2.emerg, form: { at },
+      });
+      const r = await env.DB.prepare("UPDATE company_state SET data = ?, version = version + 1, updated_at = datetime('now') WHERE company_id = ? AND version = ?")
+        .bind(JSON.stringify(S2), f.company_id, row.version).run();
+      if (r.meta.changes) break;
+    }
+    return json({ ok: true });
+  }
+  return err(404, "not found");
+}
+
+async function adminFormApi(req: Request, env: Env, ctx: CompanyCtx, url: URL) {
+  if (req.method === "POST") {
+    const { emp } = await body<{ emp?: string }>(req);
+    if (!emp || emp.length > 40) return err(400, "Falta el empleado.");
+    let row = await env.DB.prepare("SELECT token, status, submitted_at FROM employee_forms WHERE company_id = ? AND emp_id = ?")
+      .bind(ctx.company.id, emp).first<Record<string, string>>();
+    if (!row) {
+      const token = randomId(18);
+      await env.DB.prepare("INSERT INTO employee_forms (token, company_id, emp_id) VALUES (?, ?, ?)").bind(token, ctx.company.id, emp).run();
+      row = { token, status: "pending", submitted_at: "" };
+    }
+    return json(row);
+  }
+  const emp = url.searchParams.get("emp") || "";
+  const row = await env.DB.prepare("SELECT token, status, submitted_at, data, docs FROM employee_forms WHERE company_id = ? AND emp_id = ?")
+    .bind(ctx.company.id, emp).first<Record<string, string>>();
+  if (!row) return json(null);
+  return json({ token: row.token, status: row.status, submitted_at: row.submitted_at,
+    data: row.data ? JSON.parse(row.data) : null, docs: url.searchParams.get("docs") ? (row.docs ? JSON.parse(row.docs) : {}) : docMeta(row.docs ? JSON.parse(row.docs) : {}) });
+}
+
 // ---------- router ----------
 
 export default {
@@ -419,6 +527,7 @@ export default {
 
     if (path === "/auth/google/start") return googleStart(req, env);
     if (path === "/auth/google/callback") return googleCallback(req, env);
+    if (/^\/f\/[\w-]{16,64}$/.test(path)) return env.ASSETS.fetch(new Request(new URL("/form", url), req));
     if (path === "/auth/logout") return redirect("/owner", [cookie(OWNER_COOKIE, "", 0)]);
 
     if (path.startsWith("/api/")) {
@@ -438,6 +547,9 @@ export default {
 
       const k = path.match(/^\/api\/kiosk\/([\w-]{16,64})(?:\/(punch))?$/);
       if (k) return kioskApi(req, env, k[1], k[2]);
+
+      const fm = path.match(/^\/api\/f\/([\w-]{16,64})$/);
+      if (fm) return publicFormApi(req, env, fm[1]);
 
       if (path === "/api/login" && req.method === "POST") return companyLogin(req, env);
       if (path === "/api/logout" && req.method === "POST") return json({ ok: true }, 200, { "set-cookie": cookie(CO_COOKIE, "", 0) });

@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>CheckPin · Mis datos</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 120 120%22%3E%3Crect x=%228%22 y=%228%22 width=%22104%22 height=%22104%22 rx=%2230%22 fill=%22%23061826%22/%3E%3Cpath d=%22M60 27c-13.3 0-24 10.4-24 23.4C36 67.5 60 92 60 92s24-24.5 24-41.6C84 37.4 73.3 27 60 27z%22 fill=%22%2319c2a8%22/%3E%3Cpath d=%22M49.5 50.5l7.5 7.5 14-14.5%22 fill=%22none%22 stroke=%22%23061826%22 stroke-width=%227%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Sora:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#061826;--ink:#eef6fb;--mut:#a9bfcd;--glass:rgba(255,255,255,.075);--line:rgba(255,255,255,.16);--teal:#19c2a8;--mint:#7ef0c9;--blue:#3a7bfd;--coral:#ff6f61;--amber:#ffc35c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+.sky{position:fixed;inset:0;overflow:hidden;z-index:0;pointer-events:none;background:radial-gradient(120% 80% at 50% 0%,#0b2a40 0%,#061826 60%)}
+.sky i{position:absolute;border-radius:50%;opacity:.5}
+.sky i:nth-child(1){width:60vmax;height:60vmax;left:-15vmax;top:-20vmax;background:radial-gradient(circle,#19c2a8 0%,rgba(25,194,168,0) 65%);animation:fa 22s ease-in-out infinite alternate}
+.sky i:nth-child(2){width:55vmax;height:55vmax;right:-18vmax;top:10vmax;background:radial-gradient(circle,#3a7bfd 0%,rgba(58,123,253,0) 65%);animation:fb 26s ease-in-out infinite alternate}
+@keyframes fa{to{transform:translate(8vmax,6vmax) scale(1.1)}}
+@keyframes fb{to{transform:translate(-10vmax,-4vmax) scale(.92)}}
+.app{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:16px 16px 64px}
+.glass{background:var(--glass);border:1px solid var(--line);border-radius:22px;backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);box-shadow:0 20px 50px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.12)}
+header{display:flex;align-items:center;gap:10px;padding:12px 16px;margin-bottom:16px}
+header svg{width:38px;height:38px;flex:none}
+.bname{font-family:Sora,Manrope,sans-serif;font-size:20px;font-weight:700;letter-spacing:-.02em}
+.biz{color:var(--mut);font-size:14px;font-weight:600}
+h1{font-size:clamp(26px,6vw,36px);line-height:1.1;margin:0 0 6px;font-weight:800}
+h2{font-size:18px;margin:0 0 12px;font-weight:800;display:flex;align-items:center;gap:10px}
+h2 .n{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font-size:14px;color:#04201c;background:linear-gradient(135deg,var(--mint),var(--teal))}
+p{margin:0}.mut{color:var(--mut)}.small{font-size:13px}
+.pad{padding:clamp(16px,4vw,26px)}
+section.glass{margin-top:14px;animation:in .45s cubic-bezier(.2,.8,.2,1) both}
+@keyframes in{from{opacity:0;transform:translateY(12px)}}
+.form{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+label{display:grid;gap:4px;font-size:14px;color:var(--mut);font-weight:600}
+label.full{grid-column:1/-1}
+label .req{color:var(--coral)}
+input,select,textarea{min-height:46px;font-size:16px;background:rgba(255,255,255,.07);border:1px solid var(--line);border-radius:12px;padding:8px 12px;outline:none;width:100%;transition:border-color .2s,background .2s}
+textarea{min-height:90px;resize:vertical}
+input:focus,select:focus,textarea:focus{border-color:var(--mint);background:rgba(255,255,255,.11)}
+select option{background:#0b2233}
+:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+.btn{min-height:46px;padding:0 18px;border-radius:14px;border:1px solid var(--line);background:rgba(255,255,255,.08);cursor:pointer;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:background .2s,transform .15s}
+.btn:hover{background:rgba(255,255,255,.14)}.btn:active{transform:scale(.97)}
+.btn.pri{border:0;color:#04201c;background:linear-gradient(135deg,var(--mint),var(--teal));box-shadow:0 8px 22px rgba(25,194,168,.3)}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+.btn[disabled]{opacity:.6;pointer-events:none}
+.job{position:relative;padding:14px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);margin-bottom:10px}
+.job .x{position:absolute;right:8px;top:8px}
+.docs{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.doc{display:grid;gap:6px;padding:12px;border-radius:16px;border:1px dashed rgba(255,255,255,.25);background:rgba(255,255,255,.04);cursor:pointer;transition:border-color .2s,background .2s}
+.doc:hover{border-color:var(--mint)}
+.doc.ok{border-style:solid;border-color:rgba(126,240,201,.5);background:rgba(126,240,201,.07)}
+.doc b{font-size:14px}.doc span{font-size:12.5px;color:var(--mut);word-break:break-all}
+.doc input{display:none}
+.doc img{width:100%;height:110px;object-fit:cover;border-radius:10px}
+.err{color:#ffb3a8;font-size:14px;min-height:20px;margin-top:10px}
+.submit{position:sticky;bottom:12px;margin-top:16px;display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 16px;z-index:5}
+.done{text-align:center}
+.done .ok{width:84px;height:84px;margin:6px auto 14px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--mint),var(--teal));box-shadow:0 0 0 10px rgba(126,240,201,.12);animation:pop .6s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+.hide{display:none!important}
+.spin{width:24px;height:24px;border-radius:50%;border:3px solid rgba(255,255,255,.2);border-top-color:var(--mint);animation:sp 1s linear infinite;margin:40px auto}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="sky" aria-hidden="true"><i></i><i></i></div>
+<div class="app">
+<header class="glass"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="lgP" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7ef0c9"/><stop offset="1" stop-color="#19c2a8"/></linearGradient><linearGradient id="lgG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".32"/><stop offset="1" stop-color="#fff" stop-opacity=".06"/></linearGradient></defs><rect x="12" y="12" width="96" height="96" rx="28" fill="url(#lgG)" stroke="#fff" stroke-opacity=".4" stroke-width="2"/><path d="M60 27c-13.3 0-24 10.4-24 23.4C36 67.5 60 92 60 92s24-24.5 24-41.6C84 37.4 73.3 27 60 27z" fill="url(#lgP)"/><path d="M49.5 50.5l7.5 7.5 14-14.5" fill="none" stroke="#061826" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><div><div class="bname">CheckPin</div><div class="biz" id="biz"></div></div></header>
+<div id="load" class="spin"></div>
+<div id="fail" class="glass pad hide"><h1>Enlace no disponible</h1><p class="mut" id="failMsg"></p></div>
+
+<form id="f" class="hide" novalidate>
+  <div class="glass pad"><h1>Mis datos</h1><p class="mut">Llena tu expediente para la empresa. Los campos con <span style="color:var(--coral)">*</span> son obligatorios. Tus datos solo los ve el administrador.</p><p class="small" id="prevNote" style="color:var(--mint);margin-top:8px"></p></div>
+
+  <section class="glass pad"><h2><span class="n">1</span>Datos personales</h2><div class="form">
+    <label class="full"><span>Nombre completo <span class="req">*</span></span><input id="nombre" autocomplete="name" required></label>
+    <label>Fecha de nacimiento<input id="nacimiento" type="date"></label>
+    <label><span>Teléfono <span class="req">*</span></span><input id="telefono" type="tel" inputmode="tel" autocomplete="tel" required></label>
+    <label><span>DUI / documento de identidad <span class="req">*</span></span><input id="dui" required></label>
+    <label>NIT<input id="nit"></label>
+    <label>Número de ISSS / seguro social<input id="isss"></label>
+    <label>Número de AFP / pensión<input id="afp"></label>
+    <label>Estado civil<select id="estadoCivil"><option value="">Selecciona</option><option>Soltero/a</option><option>Casado/a</option><option>Acompañado/a</option><option>Divorciado/a</option><option>Viudo/a</option></select></label>
+    <label>Correo<input id="correo" type="email" autocomplete="email"></label>
+  </div></section>
+
+  <section class="glass pad"><h2><span class="n">2</span>Dirección donde vives</h2><div class="form">
+    <label class="full">Dirección exacta<textarea id="direccion" rows="2"></textarea></label>
+    <label>Municipio<input id="municipio"></label>
+    <label>Departamento / provincia<input id="departamento"></label>
+  </div></section>
+
+  <section class="glass pad"><h2><span class="n">3</span>Contactos de emergencia</h2><div class="form">
+    <label>Contacto 1: nombre<input id="e1n"></label><label>Parentesco<input id="e1p"></label><label>Teléfono<input id="e1t" type="tel" inputmode="tel"></label>
+    <label>Contacto 2: nombre<input id="e2n"></label><label>Parentesco<input id="e2p"></label><label>Teléfono<input id="e2t" type="tel" inputmode="tel"></label>
+  </div></section>
+
+  <section class="glass pad"><h2><span class="n">4</span>Sobre ti</h2><div class="form">
+    <label class="full">Introducción<textarea id="intro" placeholder="Cuéntanos brevemente quién eres"></textarea></label>
+    <label class="full">Estudios y habilidades<textarea id="estudios"></textarea></label>
+  </div></section>
+
+  <section class="glass pad"><h2><span class="n">5</span>Trabajos anteriores</h2><div id="jobs"></div><button class="btn sm" type="button" id="addJob">+ Agregar trabajo</button></section>
+
+  <section class="glass pad"><h2><span class="n">6</span>Documentos</h2><p class="mut small" style="margin-bottom:12px">Toma una foto clara o sube un PDF. Las fotos se reducen solas para que suban rápido.</p><div class="docs" id="docs"></div></section>
+
+  <div class="glass submit"><p class="err" id="err" role="alert" style="margin:0"></p><button class="btn pri" id="send" type="submit">Enviar mis datos</button></div>
+</form>
+
+<div id="done" class="glass pad done hide"><div class="ok"><svg width="40" height="40" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#04201c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h1>¡Listo, gracias!</h1><p class="mut">Tus datos llegaron a <b id="doneBiz"></b>. Si necesitas corregir algo, abre este mismo enlace otra vez.</p><button class="btn" id="edit" style="margin-top:16px">Corregir mis datos</button></div>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TOKEN=(location.pathname.match(/^\/f\/([\w-]+)/)||[])[1];
+const FIELDS=['nombre','nacimiento','telefono','dui','nit','isss','afp','estadoCivil','correo','direccion','municipio','departamento','e1n','e1p','e1t','e2n','e2p','e2t','intro','estudios'];
+const DOCS=[['foto','Foto personal'],['duiF','Documento de identidad (frente)'],['duiR','Documento de identidad (atrás)'],['nit','NIT'],['antecedentes','Antecedentes penales'],['solvencia','Solvencia policial']];
+const API=(o={})=>fetch('/api/f/'+TOKEN,{...o,headers:{'content-type':'application/json','x-checkpin':'1'}});
+let prevDocs={},newDocs={},COMPANY='';
+function fail(m){$('load').classList.add('hide');$('failMsg').textContent=m;$('fail').classList.remove('hide')}
+function jobRow(j={}){const d=document.createElement('div');d.className='job';d.innerHTML=`<button class="btn sm x" type="button" aria-label="Quitar">✕</button><div class="form">
+  <label>Empresa<input data-k="empresa" value="${esc(j.empresa)}"></label><label>Puesto<input data-k="puesto" value="${esc(j.puesto)}"></label>
+  <label>Desde<input data-k="desde" type="month" value="${esc(j.desde)}"></label><label>Hasta<input data-k="hasta" type="month" value="${esc(j.hasta)}"></label>
+  <label>Motivo de salida<input data-k="motivo" value="${esc(j.motivo)}"></label><label>Teléfono de referencia<input data-k="tel" type="tel" value="${esc(j.tel)}"></label></div>`;
+  d.querySelector('.x').onclick=()=>d.remove();$('jobs').appendChild(d)}
+$('addJob').onclick=()=>jobRow();
+function renderDocs(){$('docs').innerHTML=DOCS.map(([k,l])=>{const n=newDocs[k],p=prevDocs[k];const ok=n||p;
+  return `<label class="doc${ok?' ok':''}" for="d-${k}"><b>${l}</b>${n&&n.type!=='application/pdf'?`<img src="${n.data}" alt="">`:''}<span>${n?esc(n.name):p?'Ya enviado: '+esc(p.name)+' · toca para cambiar':'Toca para tomar foto o subir archivo'}</span><input id="d-${k}" type="file" accept="image/*,application/pdf" data-k="${k}"></label>`}).join('')}
+function shrink(file){return new Promise((ok,no)=>{
+  if(file.type==='application/pdf'){if(file.size>700*1024)return no(new Error('El PDF pesa más de 700 KB. Mejor toma una foto.'));const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(file);return}
+  const url=URL.createObjectURL(file),im=new Image();im.onload=()=>{const m=1400,s=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);
+    c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);ok(c.toDataURL('image/jpeg',.72))};im.onerror=()=>no(new Error('No se pudo leer la imagen.'));im.src=url})}
+$('docs').onchange=async ev=>{const i=ev.target;if(!i.files||!i.files[0])return;const f=i.files[0];$('err').textContent='';
+  try{const data=await shrink(f);newDocs[i.dataset.k]={name:f.name,type:f.type==='application/pdf'?'application/pdf':'image/jpeg',data};renderDocs()}catch(e){$('err').textContent=e.message}};
+function fill(d){FIELDS.forEach(k=>{if(d[k]!=null)$(k).value=d[k]});$('jobs').innerHTML='';(d.trabajos||[]).forEach(jobRow);if(!(d.trabajos||[]).length)jobRow()}
+$('f').onsubmit=async ev=>{ev.preventDefault();$('err').textContent='';
+  for(const k of ['nombre','telefono','dui'])if(!$(k).value.trim()){$('err').textContent='Completa los campos obligatorios.';$(k).focus();return}
+  const data={};FIELDS.forEach(k=>data[k]=$(k).value.trim());
+  data.trabajos=[...document.querySelectorAll('.job')].map(j=>Object.fromEntries([...j.querySelectorAll('[data-k]')].map(i=>[i.dataset.k,i.value.trim()]))).filter(j=>j.empresa||j.puesto);
+  $('send').disabled=true;$('send').textContent='Enviando…';
+  try{const r=await API({method:'POST',body:JSON.stringify({data,docs:newDocs})});const d=await r.json().catch(()=>({}));
+    if(!r.ok){$('err').textContent=d.error||'No se pudo enviar. Intenta de nuevo.';return}
+    Object.entries(newDocs).forEach(([k,v])=>prevDocs[k]={name:v.name,type:v.type});newDocs={};
+    $('f').classList.add('hide');$('done').classList.remove('hide');$('doneBiz').textContent=COMPANY;scrollTo({top:0,behavior:'smooth'})}
+  catch(e){$('err').textContent='Sin conexión. Revisa tu internet e intenta de nuevo.'}
+  finally{$('send').disabled=false;$('send').textContent='Enviar mis datos'}};
+$('edit').onclick=()=>{$('done').classList.add('hide');$('f').classList.remove('hide');renderDocs()};
+(async()=>{if(!TOKEN)return fail('Este enlace no es válido.');
+  try{const r=await API();const d=await r.json().catch(()=>({}));if(!r.ok)return fail(d.error||'Este enlace no es válido.');
+    COMPANY=d.company;$('biz').textContent=d.company;prevDocs=d.docs||{};fill(d.data||{});renderDocs();
+    if(d.status==='submitted')$('prevNote').textContent='Ya enviaste tus datos. Puedes corregirlos y volver a enviar.';
+    $('load').classList.add('hide');$('f').classList.remove('hide')}
+  catch(e){fail('Sin conexión. Revisa tu internet e intenta de nuevo.')}})();
+}
+</script>
+</body>
+</html>
