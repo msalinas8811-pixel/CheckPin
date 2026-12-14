@@ -183,6 +183,53 @@ body.admin-mode #toAdm,body.admin-mode #toEmp{display:none!important}
 .linkbox{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px}
 .linkbox code{flex:1 1 220px;font-size:13px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.07);border:1px solid var(--line);word-break:break-all}
 .cobox{display:grid;gap:4px;margin-top:18px;padding:14px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
+
+/* ---------- diseño 2: íconos, navegación animada y movimiento ---------- */
+:root{--ease-out:cubic-bezier(.23,1,.32,1);--ease-io:cubic-bezier(.77,0,.175,1);--ease-drawer:cubic-bezier(.32,.72,0,1)}
+svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.btn{transition:transform .16s var(--ease-out),background-color .2s ease,box-shadow .2s ease,border-color .2s ease,opacity .2s ease}
+.btn:hover{transform:none}
+@media(hover:hover) and (pointer:fine){.btn:hover{transform:translateY(-1px)}.btn.pri:hover{box-shadow:0 10px 28px rgba(25,194,168,.45)}.row:hover{background:rgba(255,255,255,.08)}.stat:hover{transform:translateY(-2px)}}
+.btn:active{transform:scale(.97)}
+.btn.sm svg.i{width:16px;height:16px}.btn.xs svg.i{width:14px;height:14px}
+.row{transition:background-color .2s ease,border-color .2s ease}
+.stat{transition:transform .25s var(--ease-out)}
+.tabs{position:relative;display:flex;gap:4px;padding:4px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08)}
+body:not(.admin) .tabs,body.kiosk .tabs{display:none}
+.ind{position:absolute;left:0;top:0;height:0;width:0;border-radius:12px;background:linear-gradient(135deg,var(--mint),var(--teal));box-shadow:0 6px 18px rgba(25,194,168,.35);transition:transform .3s var(--ease-drawer),width .3s var(--ease-drawer),height .3s var(--ease-drawer);pointer-events:none;z-index:0}
+.ind.noanim{transition:none}
+.tabs a{position:relative;display:flex;align-items:center;gap:6px;color:var(--mut);text-decoration:none;font-weight:600;font-size:15px;z-index:1;min-height:42px;padding:0 13px;border-radius:12px;transition:color .2s ease,background-color .2s ease}
+.tabs a.on{background:none;box-shadow:none;color:#04201c}
+@media(hover:hover) and (pointer:fine){.tabs a:not(.on):hover{color:var(--ink);background:rgba(255,255,255,.06)}}
+.tabs a svg.i{transition:transform .25s var(--ease-out)}
+.tabs a.on svg.i{transform:scale(1.08)}
+.tabs a .badge{animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 5px rgba(255,111,97,0)}0%,100%{box-shadow:0 0 0 0 rgba(255,111,97,.45)}}
+section.on{animation:sec .24s var(--ease-out)}
+@keyframes sec{from{opacity:0;transform:translateY(6px)}}
+section.on .stats>*{animation:rise .32s var(--ease-out) both}
+section.on .stats>*:nth-child(2){animation-delay:40ms}section.on .stats>*:nth-child(3){animation-delay:80ms}section.on .stats>*:nth-child(4){animation-delay:120ms}
+section.on .grid>*:nth-child(2){animation:rise .32s var(--ease-out) 60ms both}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+.modal.on{animation:fade .2s ease-out}
+.modal.on>*{animation:pop .24s var(--ease-out)}
+@keyframes fade{from{opacity:0}}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.96)}}
+.toast{transition:transform .35s var(--ease-drawer),visibility .35s}
+.seg button{transition:background-color .2s ease,color .2s ease,transform .16s var(--ease-out)}.seg button:active{transform:scale(.95)}
+.emp{transition:transform .2s var(--ease-out),border-color .2s ease,background-color .2s ease}.emp:active{transform:scale(.96)}
+@media(max-width:700px){
+  body.admin .app{padding-bottom:104px}
+  body.admin .tabs{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:15;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:6px;border-radius:22px;background:rgba(8,30,44,.82);border:1px solid var(--line);backdrop-filter:blur(20px) saturate(150%);-webkit-backdrop-filter:blur(20px) saturate(150%);box-shadow:0 14px 40px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.1)}
+  body.admin .tabs a{flex-direction:column;justify-content:center;gap:3px;min-height:54px;padding:4px 2px;font-size:10.5px;letter-spacing:-.01em;text-align:center;line-height:1.1;border-radius:16px}
+  body.admin .tabs a svg.i{width:22px;height:22px}
+  body.admin .tabs a .badge{position:absolute;top:4px;left:calc(50% + 6px);min-width:17px;height:17px;font-size:10.5px;padding:0 4px}
+  .ind{border-radius:16px}
+  .btn.icoOnly{font-size:0;gap:0;padding:0;width:44px}.btn.icoOnly svg.i{width:20px;height:20px}
+  body.admin .toast{bottom:96px}
+  header{gap:10px 12px}
+  nav{flex-wrap:nowrap;width:100%}nav .role{flex:1 1 auto;min-width:0;justify-content:center;font-size:12px;padding:0 10px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -198,11 +245,12 @@ body.admin-mode #toAdm,body.admin-mode #toEmp{display:none!important}
   <nav id="nav">
     <div class="seg" id="lang" role="group" aria-label="Idioma / Language"><button type="button" data-l="es">ES</button><button type="button" data-l="en">EN</button></div>
     <span class="role" id="role">Panel del empleado</span>
+    <div class="tabs" id="tabs"><span class="ind" id="ind" aria-hidden="true"></span>
     <a href="#equipo" data-v="equipo" class="adm">Equipo hoy</a>
     <a href="#aprobaciones" data-v="aprobaciones" class="adm">Aprobaciones <span class="badge" id="nb">0</span></a>
     <a href="#planilla" data-v="planilla" class="adm">Planilla</a>
     <a href="#expedientes" data-v="expedientes" class="adm">Expedientes</a>
-    <a href="#ajustes" data-v="ajustes" class="adm">Ajustes</a>
+    <a href="#ajustes" data-v="ajustes" class="adm">Ajustes</a></div>
     <button class="btn sm emp-o" id="toAdm">Administrador</button>
     <button class="btn sm adm" id="toEmp">Salir del panel</button>
     <button class="btn sm adm" id="logout">Cerrar sesión</button>
@@ -487,6 +535,49 @@ function seed(){
 
 /* ---------- routing ---------- */
 const VIEWS=['marcar','equipo','aprobaciones','planilla','expedientes','ajustes'];
+/* ---------- íconos (trazos estilo Lucide) ---------- */
+const ICO={team:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+approve:'<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/>',
+wallet:'<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>',
+folder:'<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/><circle cx="12" cy="12" r="2"/><path d="M8.5 17a3.5 3.5 0 0 1 7 0"/>',
+settings:'<path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/>',
+logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>',
+login:'<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/>',
+shield:'<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
+back:'<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
+pdf:'<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M16 13H8M16 17H8M10 9H8"/>',
+files:'<path d="M20 7h-3a2 2 0 0 1-2-2V2"/><path d="M9 18a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h7l4 4v10a2 2 0 0 1-2 2Z"/><path d="M3 7.6v12.8A1.6 1.6 0 0 0 4.6 22h9.8"/>',
+copy:'<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+chat:'<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
+mail:'<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
+eye:'<path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0"/><circle cx="12" cy="12" r="3"/>',
+link:'<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+plus:'<path d="M5 12h14M12 5v14"/>',
+save:'<path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7M7 3v4a1 1 0 0 0 1 1h7"/>',
+trash:'<path d="M3 6h18M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2"/>',
+pin:'<path d="M20 10c0 4.99-5.54 10.19-7.4 11.8a1 1 0 0 1-1.2 0C9.54 20.19 4 14.99 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',
+reset:'<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
+check:'<path d="M20 6 9 17l-5-5"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',
+table:'<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M12 3v18M3 9h18M3 15h18"/>',
+adj:'<path d="M12 20h9"/><path d="M16.38 3.62a1 1 0 0 1 3 3L7.37 18.64a2 2 0 0 1-.86.5l-2.87.84a.5.5 0 0 1-.62-.62l.84-2.87a2 2 0 0 1 .5-.86z"/>'};
+const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICO[n]||''}</svg>`;
+const DECO=[['#nav a[data-v=equipo]','team'],['#nav a[data-v=aprobaciones]','approve'],['#nav a[data-v=planilla]','wallet'],['#nav a[data-v=expedientes]','folder'],['#nav a[data-v=ajustes]','settings'],
+ ['#toAdm','shield'],['#toEmp','back'],['#logout','logout'],['#sOut','logout'],['#apAll','check'],['#pdfAll','files'],['#pdfPl','pdf'],['#cp','table'],['#addE','plus'],['#sSave','save'],['#sHere','pin'],['#sReset','reset'],['#kCopy','copy'],['#kWa','chat'],['#gGo','login'],['#tUndo','reset']];
+function deco(){DECO.forEach(([q,n])=>document.querySelectorAll(q).forEach(el=>{if(!el.querySelector('svg.i'))el.insertAdjacentHTML('afterbegin',ic(n))}));
+  ['#logout','#toEmp'].forEach(q=>{const b=document.querySelector(q);if(b){b.classList.add('icoOnly');b.title=b.textContent.trim();b.setAttribute('aria-label',b.title)}})}
+let indReady=false;
+function moveInd(){const a=document.querySelector('#tabs a.on'),ind=$('ind');if(!ind)return;
+  if(!a||!a.offsetParent){ind.style.width='0px';return}
+  if(!indReady){ind.classList.add('noanim')}
+  ind.style.width=a.offsetWidth+'px';ind.style.height=a.offsetHeight+'px';ind.style.transform=`translate(${a.offsetLeft}px,${a.offsetTop}px)`;
+  if(!indReady){ind.offsetWidth;ind.classList.remove('noanim');indReady=true}}
+const MQ=matchMedia('(max-width:700px)');
+/* el header tiene backdrop-filter, que atrapa a los hijos fixed: en celular la barra de pestañas vive en <body> */
+function placeTabs(){const tb=$('tabs');if(!tb)return;const home=$('nav'),ref=$('toAdm');
+  if(MQ.matches){if(tb.parentNode!==document.body)document.body.appendChild(tb)}else if(tb.parentNode!==home)home.insertBefore(tb,ref);indReady=false;moveInd()}
+MQ.addEventListener('change',placeTabs);
+window.addEventListener('resize',()=>{indReady=false;moveInd()});
+deco();placeTabs();
 let adm=false;try{adm=sessionStorage.getItem('asist.adm')==='1'}catch(e){}
 function setAdm(v){adm=v;try{sessionStorage.setItem('asist.adm',v?'1':'0')}catch(e){}}
 function route(){let v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'marcar';
@@ -494,7 +585,7 @@ function route(){let v=VIEWS.includes(location.hash.slice(1))?location.hash.slic
   if(adm&&v==='marcar')v='equipo';
   document.body.classList.toggle('admin',adm);$('role').textContent=t(adm?'Panel del administrador':'Panel del empleado');
   VIEWS.forEach(x=>{$('v-'+x).classList.toggle('on',x===v)});
-  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
+  document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));requestAnimationFrame(moveInd);
   ({marcar:rMarcar,equipo:rEquipo,aprobaciones:rAprob,planilla:rPlan,expedientes:rExp,ajustes:rAj})[v]();}
 function refreshBadges(){const n=S.ot.filter(o=>o.st==='pend').length;$('nb').textContent=n;$('nb').classList.toggle('hide',!n);$('bizName').textContent=S.biz.name+' · '+CN(R())}
 $('lang').onclick=ev=>{const b=ev.target.closest('button');if(!b||b.dataset.l===LANG)return;LANG=b.dataset.l;try{localStorage.setItem('asist.lang',LANG)}catch(e){}applyStatic();tick();refreshBadges();route();
@@ -580,9 +671,9 @@ function rAprob(){
   const r=R(),pend=S.ot.filter(o=>o.st==='pend').sort((a,b)=>a.date<b.date?-1:1);
   $('apAll').classList.toggle('hide',pend.length<2);
   $('pend').innerHTML=pend.length?pend.map(o=>{const e=emp(o.emp);if(!e)return'';const m=S.marks.find(x=>x.id===o.mark);const cost=o.h*rate(e)*(1+r.ot/100);
-    return `<div class="ot" data-id="${esc(o.id)}"><div class="av" style="background:${esc(e.color)}">${esc(ini(e.name))}</div><div><b>${esc(e.name)}</b><div class="mut small">${dt(o.date,{weekday:'long',day:'numeric',month:'short'})}${m&&m.out?' · '+hm(m.in)+' → '+hm(m.out):''} · ${t('costo estimado {a}',{a:money(cost)})} (+${r.ot}%)</div></div><div class="bar acts"><span class="hrs">${h1(o.h)} h</span><button class="btn sm no" data-a="no">${t('Rechazar')}</button><button class="btn sm pri" data-a="ok">${t('Aprobar')}</button></div></div>`}).join(''):`<div class="empty">${t('Todo al día. No hay horas extra pendientes.')}</div>`;
+    return `<div class="ot" data-id="${esc(o.id)}"><div class="av" style="background:${esc(e.color)}">${esc(ini(e.name))}</div><div><b>${esc(e.name)}</b><div class="mut small">${dt(o.date,{weekday:'long',day:'numeric',month:'short'})}${m&&m.out?' · '+hm(m.in)+' → '+hm(m.out):''} · ${t('costo estimado {a}',{a:money(cost)})} (+${r.ot}%)</div></div><div class="bar acts"><span class="hrs">${h1(o.h)} h</span><button class="btn sm no" data-a="no">${ic('x')}${t('Rechazar')}</button><button class="btn sm pri" data-a="ok">${ic('check')}${t('Aprobar')}</button></div></div>`}).join(''):`<div class="empty">${t('Todo al día. No hay horas extra pendientes.')}</div>`;
   const hist=S.ot.filter(o=>o.st!=='pend').sort((a,b)=>(b.dec||0)-(a.dec||0)).slice(0,12);
-  $('hist').innerHTML=hist.length?hist.map(o=>{const e=emp(o.emp);return `<div class="row"><div class="grow"><b>${esc(e?e.name:'')}</b> <span class="mut small">· ${dt(o.date,{day:'numeric',month:'short'})} · ${h1(o.h)} h</span></div><span class="pill ${o.st}">${t(o.st==='ok'?'Aprobada':'Rechazada')}</span><button class="btn sm" data-rev="${esc(o.id)}">${t('Revertir')}</button></div>`}).join(''):`<div class="empty">${t('Sin decisiones todavía.')}</div>`;
+  $('hist').innerHTML=hist.length?hist.map(o=>{const e=emp(o.emp);return `<div class="row"><div class="grow"><b>${esc(e?e.name:'')}</b> <span class="mut small">· ${dt(o.date,{day:'numeric',month:'short'})} · ${h1(o.h)} h</span></div><span class="pill ${o.st}">${t(o.st==='ok'?'Aprobada':'Rechazada')}</span><button class="btn sm" data-rev="${esc(o.id)}">${ic('reset')}${t('Revertir')}</button></div>`}).join(''):`<div class="empty">${t('Sin decisiones todavía.')}</div>`;
 }
 function decide(id,st){const o=S.ot.find(x=>x.id===id);if(!o)return;const prev={st:o.st,by:o.by,dec:o.dec};o.st=st;o.by='Supervisor';o.dec=Date.now();return()=>Object.assign(o,prev)}
 $('pend').onclick=ev=>{const b=ev.target.closest('button[data-a]');if(!b)return;const card=b.closest('.ot');const id=card.dataset.id;const u=decide(id,b.dataset.a);save();card.classList.add('gone');
@@ -627,7 +718,7 @@ function rPlan(){
   const nd=dn.length,mo=v=>v?money(v):'<span class="z">—</span>',neg=v=>v?'-'+money(v):'<span class="z">—</span>',lawSum=j=>r2(plRows.reduce((s,x)=>s+(x.law[j]?x.law[j].v:0),0));
   $('plT').innerHTML=`<thead><tr class="grp"><th class="c0" rowspan="2">${t('Empleado')}</th><th colspan="4" class="gs">${t('Tiempo')}</th><th colspan="4" class="gs gi">${t('Ingresos')}</th><th colspan="${nd+4}" class="gs gd">${t('Descuentos')}</th><th rowspan="2" class="gs gn">${t('Líquido')}</th><th rowspan="2" class="gs"><span class="sr">${t('Acciones')}</span></th></tr>
    <tr><th class="gs">${t('Días')}</th><th>${t('Forma')}</th><th>${t('H. normales')}</th><th>${t('H. extra')}</th><th class="gs">${t('Salario')}</th><th>${t('Extra')}</th><th>${t('Bonos')}</th><th>${t('Total')}</th>${dn.map((n,j)=>`<th${j?'':' class="gs"'}>${esc(n)}</th>`).join('')}<th${nd?'':' class="gs"'}>${t('Renta')}</th><th>${t('Faltas')}</th><th>${t('Adelantos')}</th><th>${t('Total')}</th></tr></thead><tbody>`+
-   plRows.map((x,i)=>`<tr><td class="c0"><b>${esc(x.e.name)}</b><div class="mut">${esc([x.e.role,x.e.doc].filter(Boolean).join(' · '))}</div><div class="mnet">${t('Líquido')}: ${money(x.net)}</div></td><td class="gs">${x.days}</td><td class="l">${MD(x.mode)}</td><td>${h1(x.hn)}</td><td>${x.ho?h1(x.ho):'<span class="z">—</span>'}${x.hp?`<div><span class="pill pend">+${h1(x.hp)} ${t('pend.')}</span></div>`:''}</td><td class="gs">${money(x.base)}</td><td>${mo(x.ex)}</td><td>${mo(x.bo)}</td><td class="b">${money(x.ing)}</td>${dn.map((n,j)=>`<td${j?'':' class="gs"'}>${neg(x.law[j]&&x.law[j].v)}</td>`).join('')}<td${nd?'':' class="gs"'}>${neg(x.isr)}</td><td>${neg(x.fa)}</td><td>${neg(x.ot)}</td><td class="b">${neg(x.ded)}</td><td class="gs gn b">${money(x.net)}</td><td class="gs"><div class="acts"><button class="btn xs" data-adj="${i}" title="${t('Ajustes')}">${t('Ajustes')}</button><button class="btn xs pri" data-pdf="${i}" title="${t('Boleta')}">${t('Boleta')}</button></div></td></tr>`).join('')+
+   plRows.map((x,i)=>`<tr><td class="c0"><b>${esc(x.e.name)}</b><div class="mut">${esc([x.e.role,x.e.doc].filter(Boolean).join(' · '))}</div><div class="mnet">${t('Líquido')}: ${money(x.net)}</div></td><td class="gs">${x.days}</td><td class="l">${MD(x.mode)}</td><td>${h1(x.hn)}</td><td>${x.ho?h1(x.ho):'<span class="z">—</span>'}${x.hp?`<div><span class="pill pend">+${h1(x.hp)} ${t('pend.')}</span></div>`:''}</td><td class="gs">${money(x.base)}</td><td>${mo(x.ex)}</td><td>${mo(x.bo)}</td><td class="b">${money(x.ing)}</td>${dn.map((n,j)=>`<td${j?'':' class="gs"'}>${neg(x.law[j]&&x.law[j].v)}</td>`).join('')}<td${nd?'':' class="gs"'}>${neg(x.isr)}</td><td>${neg(x.fa)}</td><td>${neg(x.ot)}</td><td class="b">${neg(x.ded)}</td><td class="gs gn b">${money(x.net)}</td><td class="gs"><div class="acts"><button class="btn xs" data-adj="${i}" title="${t('Ajustes')}">${ic('adj')}${t('Ajustes')}</button><button class="btn xs pri" data-pdf="${i}" title="${t('Boleta')}">${ic('pdf')}${t('Boleta')}</button></div></td></tr>`).join('')+
    `</tbody><tfoot><tr><td class="c0">${t('Total ({a})',{a:plRows.length})}<div class="mnet">${money(sum('net'))}</div></td><td class="gs"></td><td></td><td>${h1(sum('hn'))}</td><td>${sum('ho')?h1(sum('ho')):'<span class="z">—</span>'}</td><td class="gs">${money(sum('base'))}</td><td>${mo(sum('ex'))}</td><td>${mo(sum('bo'))}</td><td>${money(sum('ing'))}</td>${dn.map((n,j)=>`<td${j?'':' class="gs"'}>${neg(lawSum(j))}</td>`).join('')}<td${nd?'':' class="gs"'}>${neg(sum('isr'))}</td><td>${neg(sum('fa'))}</td><td>${neg(sum('ot'))}</td><td>${neg(sum('ded'))}</td><td class="gs gn">${money(sum('net'))}</td><td class="gs"></td></tr></tfoot>`;
   $('plNote').textContent=t('Igual que en tu planilla de Importoys: salario quincenal = salario mensual ÷ 2 (proporcional si no completa los 15 días), pago los días 15 y 30. Cada empleado se paga «De ley» ({a}), con «Renta 10%» o «Sin descuentos». Las horas extra entran solas cuando se aprueban (valor hora = salario ÷ 30 ÷ {b} h, recargo +{c}%). Revisa los montos con tu contador antes de pagar.',{a:r.ded.map(d=>t(d.n)+' '+d.p+'%'+(d.cap?t(' con tope de {a} por quincena',{a:money(d.cap/2)}):'')).join(', ')+(S.country==='SV'?', '+t('renta según la tabla de retención'):''),b:r.daily,c:r.ot});
 }
@@ -740,7 +831,7 @@ function rExp(){
   $('eDet').innerHTML=`<div class="bar"><div class="av" style="width:64px;height:64px;font-size:22px;background:${esc(e.color)}">${esc(ini(e.name))}</div><div class="grow"><h1 style="font-size:clamp(26px,3.5vw,36px)">${esc(e.name)}</h1><p class="mut">${esc(e.role)} · ${esc(e.dept)}</p></div></div>
   <div class="stats"><div class="glass stat"><span class="mut small">${t('Antigüedad')}</span><b>${t('{a} años',{a:h1(yrs)})}</b></div><div class="glass stat"><span class="mut small">${t('Horas este mes')}</span><b>${h1(hn)} h</b></div><div class="glass stat acc"><span class="mut small">${t('Extra aprobadas este mes')}</span><b>${h1(ho)} h</b></div><div class="glass stat"><span class="mut small">${t('Valor hora')}</span><b>${money(rate(e))}</b></div></div>
   <form id="ef" class="form">${F.map(f=>`<label class="${f[3]?'full':''}">${t(f[1])}${f[2]==='sel'?`<select id="f-${f[0]}">${Object.keys(MODE).map(k=>`<option value="${k}"${(e.desc||'1')===k?' selected':''}>${MD(k)}</option>`).join('')}</select>`:f[2]==='area'?`<textarea id="f-${f[0]}" rows="3">${esc(e[f[0]])}</textarea>`:`<input id="f-${f[0]}" type="${f[2]}" value="${esc(e[f[0]])}"${f[2]==='number'?' step="0.01" min="0"':''}${f[0]==='pin'?' maxlength="4" inputmode="numeric"':''}>`}</label>`).join('')}
-  <div class="bar full" style="grid-column:1/-1"><button class="btn pri" type="submit">${t('Guardar expediente')}</button><button class="btn no" type="button" id="del">${t('Dar de baja')}</button></div></form>
+  <div class="bar full" style="grid-column:1/-1"><button class="btn pri" type="submit">${ic('save')}${t('Guardar expediente')}</button><button class="btn no" type="button" id="del">${ic('trash')}${t('Dar de baja')}</button></div></form>
   ${R().minWage&&e.salary<R().minWage?`<p class="note" style="color:var(--amber)">${t('El salario está por debajo del mínimo de referencia ({a}). Revisa el sector que aplica.',{a:money(R().minWage)})}</p>`:''}
   <div class="glass pad" id="fCard" style="margin-top:16px"></div>`;
   loadFormCard(e);
@@ -769,8 +860,8 @@ function renderFormCard(e,d){const box=$('fCard');if(!box)return;
   const st=!d?'':d.status==='submitted'?`<span class="pill ok">${t('Recibido el {a}',{a:fmtAt(d.submitted_at)})}</span>`:`<span class="pill sup">${t('Pendiente de llenar')}</span>`;
   box.innerHTML=`<div class="bar"><h2 class="grow" style="font-size:18px;margin:0">${t('Formulario para el empleado')}</h2>${st}</div>
   <p class="mut small" style="margin-top:6px">${t('Envía este enlace al empleado para que llene sus datos personales, dirección, contactos de emergencia, trabajos anteriores y documentos. Lo que envíe se copia a este expediente.')}</p>
-  ${d?`<div class="linkbox"><code>${esc(formUrl(d.token))}</code><button class="btn sm" type="button" id="fCopy">${t('Copiar')}</button><a class="btn sm pri" id="fWa" target="_blank" rel="noopener">WhatsApp</a><a class="btn sm" id="fMail">${t('Correo')}</a>${d.status==='submitted'?`<button class="btn sm" type="button" id="fView">${t('Ver datos enviados')}</button>`:''}</div>`
-   :`<button class="btn pri" type="button" id="fGen" style="margin-top:10px">${t('Crear enlace')}</button>`}`;
+  ${d?`<div class="linkbox"><code>${esc(formUrl(d.token))}</code><button class="btn sm" type="button" id="fCopy">${ic('copy')}${t('Copiar')}</button><a class="btn sm pri" id="fWa" target="_blank" rel="noopener">${ic('chat')}WhatsApp</a><a class="btn sm" id="fMail">${ic('mail')}${t('Correo')}</a>${d.status==='submitted'?`<button class="btn sm" type="button" id="fView">${ic('eye')}${t('Ver datos enviados')}</button>`:''}</div>`
+   :`<button class="btn pri" type="button" id="fGen" style="margin-top:10px">${ic('link')}${t('Crear enlace')}</button>`}`;
   if(!d){$('fGen').onclick=async()=>{$('fGen').disabled=true;
     try{const r=await API('/api/forms',{method:'POST',body:JSON.stringify({emp:e.id})});const x=await r.json();if(!r.ok)throw 0;renderFormCard(e,{...x,status:x.status||'pending'})}
     catch(z){toast(t('No se pudo crear el enlace. Revisa tu conexión.'));if($('fGen'))$('fGen').disabled=false}};return}
