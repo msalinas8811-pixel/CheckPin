@@ -91,6 +91,7 @@ section{animation:in .45s cubic-bezier(.2,.8,.2,1)}
 .cred div{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .cred dt{color:var(--mut);font-weight:600;font-size:14px}
 .cred dd{margin:0;font-weight:800;word-break:break-all}
+.btn.wa{border:0;color:#04201c;background:linear-gradient(135deg,#7ef0a0,#25d366)}
 .warn{font-size:13px;color:var(--amber);margin-top:6px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,calc(100% + 60px));visibility:hidden;z-index:40;max-width:min(560px,92vw);padding:14px 18px;transition:transform .35s cubic-bezier(.2,.8,.2,1),visibility .35s}
 .toast.on{transform:translate(-50%,0);visibility:visible}
@@ -146,6 +147,7 @@ section{animation:in .45s cubic-bezier(.2,.8,.2,1)}
     <label>Código de acceso <span class="hint">(opcional, se arma con el nombre)</span><input id="nCode" maxlength="24" placeholder="ej. importoys"></label>
     <label>Nombre del administrador<input id="nAName" maxlength="120"></label>
     <label>Correo del administrador<input id="nAEmail" type="email" required maxlength="160"></label>
+    <label>WhatsApp del administrador <span class="hint">(con código de país, ej. 50370000000)</span><input id="nPhone" type="tel" inputmode="tel" maxlength="30"></label>
     <label class="full">Contraseña inicial <span class="hint">(déjala vacía y se genera una segura)</span><input id="nPass" type="text" minlength="8" maxlength="100"></label>
     <label class="full">Notas internas <span class="hint">(plan, precio, teléfono…)</span><input id="nNotes" maxlength="500"></label>
   </div>
@@ -155,10 +157,10 @@ section{animation:in .45s cubic-bezier(.2,.8,.2,1)}
 
 <div class="modal" id="mCred"><div class="glass pad">
   <h2 id="cT">Empresa creada</h2>
-  <p class="mut small">Envía estos datos al administrador de la empresa. Entra desde el enlace de la app con el código, su correo y la contraseña.</p>
+  <p class="mut small">Envía estos datos al administrador de la empresa: su panel, sus datos de acceso y el enlace para sus empleados.</p>
   <dl class="cred" id="cBox"></dl>
-  <p class="warn" id="cWarn">La contraseña solo se muestra esta vez. Cópiala ahora.</p>
-  <div class="bar" style="justify-content:flex-end;margin-top:12px"><button class="btn" id="cCopy">Copiar datos</button><button class="btn pri" data-close>Listo</button></div>
+  <p class="warn" id="cWarn">La contraseña solo se muestra esta vez. Envíala ahora.</p>
+  <div class="bar" style="margin-top:12px"><a class="btn wa" id="cWa" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2s.2-1.1.1-1.2-.2-.1-.4-.2z"/></svg>Enviar por WhatsApp</a><a class="btn" id="cMail"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" d="M3 6h18v12H3zM3 7l9 6 9-6"/></svg>Enviar por correo</a><button class="btn" id="cCopy">Copiar</button><button class="btn pri" data-close style="margin-left:auto">Listo</button></div>
 </div></div>
 
 <div class="modal" id="mEdit"><form class="glass pad" id="fEdit" autocomplete="off">
@@ -167,6 +169,7 @@ section{animation:in .45s cubic-bezier(.2,.8,.2,1)}
     <label class="full">Nombre de la empresa<input id="eName" required maxlength="120"></label>
     <label>País de la planilla<select id="eCty"></select></label>
     <label>Correo del administrador<input id="eAEmail" type="email" maxlength="160"></label>
+    <label>WhatsApp del administrador<input id="ePhone" type="tel" inputmode="tel" maxlength="30"></label>
     <label class="full">Notas internas<input id="eNotes" maxlength="500"></label>
   </div>
   <p class="err" id="eErr" role="alert"></p>
@@ -207,33 +210,45 @@ function render(){
     <div class="ava">${esc(c.name.split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase())}</div>
     <div><div class="nm">${esc(c.name)}<span class="chip ${on?'on':'off'}">${on?'Activa':'Suspendida'}</span></div>
       <div class="meta"><span>Código <span class="code">${esc(c.code)}</span></span><span>${esc(CTY[c.country]||c.country)}</span><span>Admin: ${esc(c.admin_email||'—')}</span><span>${c.employees||0} empleados</span><span>Último ingreso: ${ago(c.last_login_at)}</span>${c.notes?`<span>${esc(c.notes)}</span>`:''}</div></div>
-    <div class="acts bar"><button class="btn sm" data-edit="${c.id}">Editar</button><button class="btn sm ${on?'no':'pri'}" data-st="${c.id}">${on?'Suspender':'Activar'}</button></div></div>`}).join('');
+    <div class="acts bar"><button class="btn sm" data-share="${c.id}">Enviar accesos</button><button class="btn sm" data-edit="${c.id}">Editar</button><button class="btn sm ${on?'no':'pri'}" data-st="${c.id}">${on?'Suspender':'Activar'}</button></div></div>`}).join('');
 }
 $('q').oninput=render;
 async function loadList(){C=await api('/api/owner/companies');render()}
 
-$('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const c=C.find(x=>x.id===(b.dataset.edit||b.dataset.st));if(!c)return;
+$('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const c=C.find(x=>x.id===(b.dataset.edit||b.dataset.st||b.dataset.share));if(!c)return;
+  if(b.dataset.share){showCred('Enviar accesos',c,null);return}
   if(b.dataset.st){const on=c.status==='active';
     ask(on?'Suspender '+c.name:'Activar '+c.name,on?'Sus usuarios ya no podrán entrar ni marcar. Los datos se conservan y puedes activarla cuando quieras.':'La empresa vuelve a tener acceso a la app.',on?'Suspender':'Activar',async()=>{
       try{await api('/api/owner/companies/'+c.id,{method:'PATCH',body:JSON.stringify({status:on?'suspended':'active'})});await loadList();toast(on?'Empresa suspendida':'Empresa activada')}catch(err){toast(err.message)}})}
-  else{edit=c;$('eName').value=c.name;$('eCty').value=c.country;$('eAEmail').value=c.admin_email||'';$('eNotes').value=c.notes||'';$('eErr').textContent='';open('mEdit')}};
+  else{edit=c;$('eName').value=c.name;$('eCty').value=c.country;$('eAEmail').value=c.admin_email||'';$('ePhone').value=c.contact_phone||'';$('eNotes').value=c.notes||'';$('eErr').textContent='';open('mEdit')}};
 
 let edit=null;
-$('fEdit').onsubmit=async e=>{e.preventDefault();try{await api('/api/owner/companies/'+edit.id,{method:'PATCH',body:JSON.stringify({name:$('eName').value,country:$('eCty').value,admin_email:$('eAEmail').value,notes:$('eNotes').value})});close($('fEdit'));await loadList();toast('Cambios guardados')}catch(err){$('eErr').textContent=err.message}};
+$('fEdit').onsubmit=async e=>{e.preventDefault();try{await api('/api/owner/companies/'+edit.id,{method:'PATCH',body:JSON.stringify({name:$('eName').value,country:$('eCty').value,admin_email:$('eAEmail').value,contact_phone:$('ePhone').value,notes:$('eNotes').value})});close($('fEdit'));await loadList();toast('Cambios guardados')}catch(err){$('eErr').textContent=err.message}};
 $('eReset').onclick=()=>{const c=edit;ask('Nueva contraseña para '+c.name,'Se genera una contraseña nueva para '+(c.admin_email||'el administrador')+'. La anterior deja de funcionar.','Generar',async()=>{
-  try{const r=await api('/api/owner/companies/'+c.id+'/reset-password',{method:'POST',body:'{}'});$('mEdit').classList.remove('on');showCred('Contraseña nueva',c.name,c.code,c.admin_email,r.password)}catch(err){toast(err.message)}})};
+  try{const r=await api('/api/owner/companies/'+c.id+'/reset-password',{method:'POST',body:'{}'});$('mEdit').classList.remove('on');showCred('Contraseña nueva',c,r.password)}catch(err){toast(err.message)}})};
 
 $('new').onclick=()=>{$('fNew').reset();$('nCty').value='SV';$('nErr').textContent='';open('mNew')};
 $('fNew').onsubmit=async e=>{e.preventDefault();$('nGo').disabled=true;$('nErr').textContent='';
-  try{const r=await api('/api/owner/companies',{method:'POST',body:JSON.stringify({name:$('nName').value,country:$('nCty').value,code:$('nCode').value,admin_name:$('nAName').value,admin_email:$('nAEmail').value,admin_password:$('nPass').value,notes:$('nNotes').value})});
-    close($('fNew'));await loadList();showCred('Empresa creada',r.name,r.code,r.admin_email,r.password||$('nPass').value)}
+  try{const r=await api('/api/owner/companies',{method:'POST',body:JSON.stringify({name:$('nName').value,country:$('nCty').value,code:$('nCode').value,admin_name:$('nAName').value,admin_email:$('nAEmail').value,admin_password:$('nPass').value,contact_phone:$('nPhone').value,notes:$('nNotes').value})});
+    close($('fNew'));await loadList();showCred('Empresa creada',C.find(x=>x.id===r.id)||r,r.password||$('nPass').value)}
   catch(err){$('nErr').textContent=err.message}finally{$('nGo').disabled=false}};
 
 let credTxt='';
-function showCred(title,name,code,email,pass){$('cT').textContent=title;
-  const rows=[['Empresa',name],['Enlace de la app',appUrl],['Código de empresa',code],['Correo',email],['Contraseña',pass]];
+const base=location.origin;
+function accessMsg(c,pass){return 'Hola'+(c.contact_name?' '+c.contact_name:'')+', bienvenido a CheckPin.\n\n*'+c.name+'*\n\n'
+  +'Panel del administrador:\n'+base+'/admin\nCódigo de empresa: '+c.code+'\nCorreo: '+c.admin_email+'\n'
+  +(pass?'Contraseña: '+pass:'Contraseña: la que te enviamos (si la perdiste, pídenos una nueva)')+'\n\n'
+  +'Enlace para que tus empleados marquen (envíaselo a ellos):\n'+base+'/m/'+c.kiosk_token+'\n\n'
+  +'Al entrar, pon la ubicación del negocio en Ajustes y agrega a tus empleados en Expedientes.'}
+function showCred(title,c,pass){$('cT').textContent=title;
+  const rows=[['Empresa',c.name],['Panel del administrador',base+'/admin'],['Código de empresa',c.code],['Correo',c.admin_email]];
+  if(pass)rows.push(['Contraseña',pass]);rows.push(['Enlace de empleados',base+'/m/'+c.kiosk_token]);
   $('cBox').innerHTML=rows.map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('');
-  credTxt='CheckPin · '+name+'\n'+rows.slice(1).map(([k,v])=>k+': '+v).join('\n');open('mCred')}
+  $('cWarn').classList.toggle('hide',!pass);
+  credTxt=accessMsg(c,pass);const phone=(c.contact_phone||'').replace(/\D/g,'');
+  $('cWa').href='https://wa.me/'+phone+'?text='+encodeURIComponent(credTxt);
+  $('cMail').href='mailto:'+encodeURIComponent(c.admin_email||'')+'?subject='+encodeURIComponent('Tus accesos a CheckPin · '+c.name)+'&body='+encodeURIComponent(credTxt.replace(/\*/g,''));
+  open('mCred')}
 $('cCopy').onclick=async()=>{try{await navigator.clipboard.writeText(credTxt);toast('Datos copiados')}catch(e){toast('No se pudo copiar; selecciónalos a mano.')}};
 
 (async()=>{

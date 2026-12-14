@@ -22,9 +22,12 @@ compila y publica el Worker (`npx wrangler deploy`). No hace falta GitHub Action
 ## Multi-empresa (SaaS)
 - **Panel del dueño** en `/owner`: el dueño entra con Google (solo los correos de `OWNER_EMAILS`),
   da de alta empresas con su administrador, las suspende o activa y genera contraseñas nuevas.
-- **App de cada empresa** en `/`: el administrador entra con *código de empresa + correo + contraseña*;
-  el dispositivo queda vinculado (60 días) para que los empleados marquen. El panel de administrador
-  se abre con la contraseña del administrador (ya no con PIN).
+- **Panel del administrador de la empresa** en `/admin`: entra con *código de empresa + correo + contraseña*
+  (sesión de 7 días, botón «Cerrar sesión»).
+- **Enlace de empleados** en `/m/<token>`: solo para marcar, sin contraseña. El servidor entrega solo
+  nombres y marcas (sin salarios ni PIN) y valida el PIN y la ubicación al marcar.
+- Al crear una empresa, el panel del dueño arma el mensaje con los enlaces y datos de acceso y lo envía
+  por WhatsApp (wa.me) o correo (mailto).
 - Datos separados por empresa en D1 (`company_state`, un documento JSON por empresa con versión;
   si dos dispositivos guardan a la vez se combinan los cambios).
 
