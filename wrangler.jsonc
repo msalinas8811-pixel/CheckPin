@@ -3,7 +3,7 @@
   "name": "checkpin",
   "main": "src/index.ts",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./public", "not_found_handling": "single-page-application", "run_worker_first": ["/api/*", "/auth/*"] },
+  "assets": { "directory": "./public", "binding": "ASSETS", "not_found_handling": "single-page-application", "run_worker_first": ["/api/*", "/auth/*", "/f/*"] },
   // Variable con los correos de Gmail del dueño de la app (se pone en el panel de Cloudflare,
   // no aquí): OWNER_EMAILS. Secretos: GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, SESSION_SECRET.
   "keep_vars": true,

@@ -108,6 +108,8 @@ tfoot td{font-weight:800;border:0}
 .pill.ok{background:rgba(126,240,201,.16);color:var(--mint)}
 .pill.no{background:rgba(255,111,97,.16);color:#ff9a8a}
 .pill.pend{background:rgba(255,195,92,.16);color:var(--amber)}
+.fv{display:grid;grid-template-columns:minmax(120px,38%) 1fr;gap:6px 14px;margin:8px 0 14px;font-size:14.5px}.fv dt{color:var(--mut)}.fv dd{margin:0;white-space:pre-wrap;word-break:break-word}
+.fvd{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}.fvd a{display:grid;gap:4px;font-size:13px;color:var(--ink);text-decoration:none;padding:8px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.05)}.fvd img{width:100%;height:96px;object-fit:cover;border-radius:8px}
 .pill.sup{background:rgba(255,195,92,.16);color:var(--amber)}
 .ot{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px;border-radius:18px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);transition:transform .35s,opacity .35s}
 .ot.gone{transform:translateX(40px);opacity:0}
@@ -306,6 +308,7 @@ body.admin-mode #toAdm,body.admin-mode #toEmp{display:none!important}
 <label class="full">Nota en la boleta<input id="a-nota" maxlength="120"></label>
 </div><p class="note">Las horas extra no se escriben aquí: entran solas cuando el supervisor las aprueba.</p>
 <div class="bar" style="justify-content:flex-end;margin-top:12px"><button class="btn" type="button" id="adjNo">Cancelar</button><button class="btn pri" type="submit">Guardar</button></div></form></div>
+<div class="modal" id="fvM"><div class="glass pad" style="max-width:680px;max-height:88vh;overflow:auto"><h2 id="fvT"></h2><div id="fvB"></div><div class="bar" style="margin-top:16px;justify-content:flex-end"><button class="btn" type="button" id="fvNo">Cerrar</button></div></div></div>
 <div class="modal" id="modal"><div class="glass pad"><h2 id="mT"></h2><p class="mut" id="mB"></p><div class="bar" style="margin-top:18px;justify-content:flex-end"><button class="btn" id="mNo">Cancelar</button><button class="btn no" id="mOk">Confirmar</button></div></div></div>
 
 <script>
@@ -347,6 +350,7 @@ const EN={
 'Reglas de {a}':'{a} rules','Verificado':'Verified','Supuesto, por verificar':'Assumption, to verify','Jornada diaria (h)':'Daily hours (h)','Jornada semanal (h)':'Weekly hours (h)','Recargo hora extra (%)':'Overtime premium (%)','Descanso no pagado si el turno pasa de 6 h (min)':'Unpaid break if shift exceeds 6 h (min)','Descuento {a} (%)':'{a} deduction (%)','Tope de salario {a}':'Salary cap {a}','Revisa la latitud y longitud.':'Check the latitude and longitude.','Mi negocio':'My business','El PIN de administrador debe tener de 4 a 6 dígitos.':'The admin PIN must have 4 to 6 digits.','Ajustes guardados. Aplican a las próximas marcas y a la planilla.':'Settings saved. They apply to new punches and payroll.','Este navegador no da acceso al GPS.':'This browser does not give access to GPS.','Ubicación tomada. Pulsa Guardar.':'Location captured. Press Save.','El GPS está bloqueado en esta vista previa. Escribe las coordenadas a mano.':'GPS is blocked in this preview. Type the coordinates by hand.','Reiniciar datos':'Reset data','Se borrarán empleados, marcas y aprobaciones de este navegador y se cargarán los datos de ejemplo.':'Employees, punches and approvals in this browser will be erased and the sample data loaded.','Datos de ejemplo cargados':'Sample data loaded',
 'Panamá':'Panama','México':'Mexico','Seguro educativo':'Education insurance','IMSS (aprox.)':'IMSS (approx.)','Salud':'Health','Pensión':'Pension','PIN del empleado':'Employee PIN','Empleados':'Employees','Periodo':'Period','Mes de la planilla':'Payroll month','Forma de descuento para todos':'Deduction type for everyone','PIN de administrador':'Admin PIN','Nuevo empleado ':'New employee'
 };
+Object.assign(EN,{'Formulario para el empleado':'Employee self-service form','Cargando…':'Loading…','Recibido el {a}':'Received {a}','Pendiente de llenar':'Not filled in yet','Envía este enlace al empleado para que llene sus datos personales, dirección, contactos de emergencia, trabajos anteriores y documentos. Lo que envíe se copia a este expediente.':'Send this link to the employee so they fill in their personal details, address, emergency contacts, past jobs and documents. What they send is copied to this file.','Copiar':'Copy','Correo':'Email','Ver datos enviados':'View submitted data','Crear enlace':'Create link','No se pudo crear el enlace. Revisa tu conexión.':'Could not create the link. Check your connection.','Hola {a}, por favor llena tus datos para tu expediente en {b} en este enlace: {c}':'Hi {a}, please fill in your details for your employee file at {b} using this link: {c}','Tus datos para {a}':'Your details for {a}','Enlace copiado':'Link copied','Nombre completo':'Full name','Fecha de nacimiento':'Date of birth','Teléfono':'Phone','Documento de identidad':'ID document','Estado civil':'Marital status','Dirección':'Address','Municipio':'Municipality','Departamento / provincia':'State / province','Introducción':'About me','Estudios y habilidades':'Education and skills','Foto personal':'Photo','Documento de identidad (frente)':'ID document (front)','Documento de identidad (atrás)':'ID document (back)','Antecedentes penales':'Criminal record certificate','Solvencia policial':'Police clearance','Datos enviados por {a}':'Data sent by {a}','Contacto {a}':'Contact {a}','Salida':'Left because','Referencia':'Reference','Contactos de emergencia':'Emergency contacts','Trabajos anteriores':'Past jobs','Documentos':'Documents','Toca un documento para descargarlo.':'Tap a document to download it.','No envió documentos.':'No documents sent.','No se pudieron cargar los datos. Intenta de nuevo.':'Could not load the data. Try again.','Cerrar':'Close'});
 const SRC_EN={SV:'Day shift 8 h/day and 44 h/week; overtime paid at +100% (Labor Code, arts. 161 and 169). ISSS 3% capped at a $1,000 monthly salary ($500 per pay period) and AFP 7.25% capped at $7,045.06 a month. «Statutory» also withholds income tax with the current semi-monthly table (exempt up to $275; 10% over $275 + $8.83; 20% over $447.62 + $30; 30% over $1,019.05 + $144.28), computed on salary minus ISSS and AFP. Income tax 10% for those withheld as services. Reference minimum wage for commerce and services $408.80: check for a 2026 update. The 60-minute unpaid break is an assumption; adjust it for your business.',GT:'Unverified assumption: 8 h/day, 48 h/week, overtime +50%, IGSS 4.83%.',HN:'Unverified assumption: 8 h/day, 44 h/week, day overtime +25%, IHSS 2.5%, RAP 1.5%.',CR:'Unverified assumption: 8 h/day, 48 h/week, overtime +50%, CCSS employee 10.67%.',PA:'Unverified assumption: 8 h/day, 48 h/week, day overtime +25%, CSS 9.75%, education insurance 1.25%.',MX:'Unverified assumption: 8 h/day, 48 h/week (gradual reform to 40 h under way), first 9 weekly overtime hours paid double; hours beyond 9 are paid triple and the prototype does not apply that yet.',CO:'Unverified assumption: 44 h/week maximum since July 2026 (Law 2101), day overtime +25%, health 4% and pension 4%.'};
 let LANG='es';try{const l=localStorage.getItem('asist.lang');LANG=l==='en'||l==='es'?l:((navigator.language||'').startsWith('en')?'en':'es')}catch(e){}
 const LOC=()=>LANG==='en'?'en-US':'es';
@@ -705,7 +709,9 @@ function rExp(){
   <div class="stats"><div class="glass stat"><span class="mut small">${t('Antigüedad')}</span><b>${t('{a} años',{a:h1(yrs)})}</b></div><div class="glass stat"><span class="mut small">${t('Horas este mes')}</span><b>${h1(hn)} h</b></div><div class="glass stat acc"><span class="mut small">${t('Extra aprobadas este mes')}</span><b>${h1(ho)} h</b></div><div class="glass stat"><span class="mut small">${t('Valor hora')}</span><b>${money(rate(e))}</b></div></div>
   <form id="ef" class="form">${F.map(f=>`<label class="${f[3]?'full':''}">${t(f[1])}${f[2]==='sel'?`<select id="f-${f[0]}">${Object.keys(MODE).map(k=>`<option value="${k}"${(e.desc||'1')===k?' selected':''}>${MD(k)}</option>`).join('')}</select>`:f[2]==='area'?`<textarea id="f-${f[0]}" rows="3">${esc(e[f[0]])}</textarea>`:`<input id="f-${f[0]}" type="${f[2]}" value="${esc(e[f[0]])}"${f[2]==='number'?' step="0.01" min="0"':''}${f[0]==='pin'?' maxlength="4" inputmode="numeric"':''}>`}</label>`).join('')}
   <div class="bar full" style="grid-column:1/-1"><button class="btn pri" type="submit">${t('Guardar expediente')}</button><button class="btn no" type="button" id="del">${t('Dar de baja')}</button></div></form>
-  ${R().minWage&&e.salary<R().minWage?`<p class="note" style="color:var(--amber)">${t('El salario está por debajo del mínimo de referencia ({a}). Revisa el sector que aplica.',{a:money(R().minWage)})}</p>`:''}`;
+  ${R().minWage&&e.salary<R().minWage?`<p class="note" style="color:var(--amber)">${t('El salario está por debajo del mínimo de referencia ({a}). Revisa el sector que aplica.',{a:money(R().minWage)})}</p>`:''}
+  <div class="glass pad" id="fCard" style="margin-top:16px"></div>`;
+  loadFormCard(e);
   $('ef').onsubmit=ev=>{ev.preventDefault();const prev={...e};F.forEach(f=>{let v=$('f-'+f[0]).value;if(f[2]==='number')v=Math.max(0,parseFloat(v)||0);e[f[0]]=v});if(!/^\d{4}$/.test(e.pin)){e.pin=prev.pin;toast(t('El PIN debe tener 4 dígitos.'));}save();rExp();toast(t('Expediente guardado'),()=>Object.assign(e,prev))};
   $('del').onclick=()=>ask(t('Dar de baja'),t('Se quitará a {a} de la lista de empleados. Sus marcas quedan en el historial.',{a:e.name}),()=>{const i=S.emps.indexOf(e);S.emps.splice(i,1);cur=null;if(sel===e.id)sel=null;save();rExp();toast(t('Empleado dado de baja'),()=>{S.emps.splice(i,0,e);cur=e.id})});
 }
@@ -713,6 +719,49 @@ $('eList').onclick=ev=>{const r=ev.target.closest('[data-id]');if(r){cur=r.datas
 $('eList').onkeydown=ev=>{if(ev.key==='Enter')ev.target.click()};
 $('q').oninput=rExp;
 $('addE').onclick=()=>{const e={id:'e'+uid(),name:t('Nuevo empleado'),role:t('Puesto'),dept:t('Área'),salary:R().minWage||0,doc:'',nit:'',isss:'',afp:'',desc:'1',start:ymd(new Date()),phone:'',email:'',pin:String(1000+Math.floor(Math.random()*9000)),emerg:'',notes:'',color:COLORS[S.emps.length%COLORS.length]};S.emps.push(e);cur=e.id;save();rExp();$('f-name').select()};
+
+/* ---------- formulario que llena el empleado ---------- */
+const formUrl=tk=>location.origin+'/f/'+tk;
+const CC={SV:'503',GT:'502',HN:'504',CR:'506',PA:'507',MX:'52',CO:'57'};
+function waNum(p){let d=String(p||'').replace(/\D/g,'');if(d.length===8||(d.length===10&&['MX','CO'].includes(S.country)))d=(CC[S.country]||'')+d;return d}
+function fmtAt(x){if(!x)return'';const d=new Date(String(x).replace(' ','T')+'Z');return isNaN(d)?x:d.toLocaleString(LOC(),{dateStyle:'medium',timeStyle:'short'})}
+async function forceRefresh(){if(dirty||pushing)return;
+  try{const r=await API('/api/state');const d=await r.json();if(d.data&&d.version!==VER&&!dirty&&!pushing){VER=d.version;BASE=clone(d.data);replaceS(d.data);refreshBadges();if(curView()==='expedientes')rExp()}}catch(x){}}
+async function loadFormCard(e){const box=$('fCard');if(!box)return;
+  box.innerHTML=`<h2 style="font-size:18px;margin:0">${t('Formulario para el empleado')}</h2><p class="mut small" style="margin-top:6px">${t('Cargando…')}</p>`;
+  let d=null;try{const r=await API('/api/forms?emp='+encodeURIComponent(e.id));if(r.status===401)return showGate();d=await r.json()}catch(x){}
+  if(cur!==e.id||!$('fCard'))return;
+  if(d&&d.status==='submitted'&&(!e.form||e.form.at!==d.submitted_at))forceRefresh();
+  renderFormCard(e,d)}
+function renderFormCard(e,d){const box=$('fCard');if(!box)return;
+  const st=!d?'':d.status==='submitted'?`<span class="pill ok">${t('Recibido el {a}',{a:fmtAt(d.submitted_at)})}</span>`:`<span class="pill sup">${t('Pendiente de llenar')}</span>`;
+  box.innerHTML=`<div class="bar"><h2 class="grow" style="font-size:18px;margin:0">${t('Formulario para el empleado')}</h2>${st}</div>
+  <p class="mut small" style="margin-top:6px">${t('Envía este enlace al empleado para que llene sus datos personales, dirección, contactos de emergencia, trabajos anteriores y documentos. Lo que envíe se copia a este expediente.')}</p>
+  ${d?`<div class="linkbox"><code>${esc(formUrl(d.token))}</code><button class="btn sm" type="button" id="fCopy">${t('Copiar')}</button><a class="btn sm pri" id="fWa" target="_blank" rel="noopener">WhatsApp</a><a class="btn sm" id="fMail">${t('Correo')}</a>${d.status==='submitted'?`<button class="btn sm" type="button" id="fView">${t('Ver datos enviados')}</button>`:''}</div>`
+   :`<button class="btn pri" type="button" id="fGen" style="margin-top:10px">${t('Crear enlace')}</button>`}`;
+  if(!d){$('fGen').onclick=async()=>{$('fGen').disabled=true;
+    try{const r=await API('/api/forms',{method:'POST',body:JSON.stringify({emp:e.id})});const x=await r.json();if(!r.ok)throw 0;renderFormCard(e,{...x,status:x.status||'pending'})}
+    catch(z){toast(t('No se pudo crear el enlace. Revisa tu conexión.'));if($('fGen'))$('fGen').disabled=false}};return}
+  const url=formUrl(d.token),biz=S.biz.name||CO.company.name,first=(e.name||'').split(' ')[0];
+  const msg=t('Hola {a}, por favor llena tus datos para tu expediente en {b} en este enlace: {c}',{a:first,b:biz,c:url});
+  $('fWa').href='https://wa.me/'+waNum(e.phone)+'?text='+encodeURIComponent(msg);
+  $('fMail').href='mailto:'+encodeURIComponent(e.email||'')+'?subject='+encodeURIComponent(t('Tus datos para {a}',{a:biz}))+'&body='+encodeURIComponent(msg);
+  $('fCopy').onclick=async()=>{try{await navigator.clipboard.writeText(url);toast(t('Enlace copiado'))}catch(z){}};
+  if($('fView'))$('fView').onclick=()=>viewForm(e)}
+const FV=[['nombre','Nombre completo'],['nacimiento','Fecha de nacimiento'],['telefono','Teléfono'],['dui','Documento de identidad'],['nit','NIT'],['isss','ISSS'],['afp','AFP'],['estadoCivil','Estado civil'],['correo','Correo'],['direccion','Dirección'],['municipio','Municipio'],['departamento','Departamento / provincia'],['intro','Introducción'],['estudios','Estudios y habilidades']];
+const FD={foto:'Foto personal',duiF:'Documento de identidad (frente)',duiR:'Documento de identidad (atrás)',nit:'NIT',antecedentes:'Antecedentes penales',solvencia:'Solvencia policial'};
+async function viewForm(e){$('fvT').textContent=t('Datos enviados por {a}',{a:e.name});$('fvB').innerHTML=`<p class="mut">${t('Cargando…')}</p>`;$('fvM').classList.add('on');
+  try{const r=await API('/api/forms?emp='+encodeURIComponent(e.id)+'&docs=1');const d=await r.json();if(!r.ok||!d||!d.data)throw 0;const v=d.data;
+    const dl=rows=>`<dl class="fv">${rows.filter(x=>x[1]).map(x=>`<dt>${esc(x[0])}</dt><dd>${esc(x[1])}</dd>`).join('')}</dl>`;
+    const em=[1,2].map(i=>[t('Contacto {a}',{a:i}),[v['e'+i+'n'],v['e'+i+'p']&&'('+v['e'+i+'p']+')',v['e'+i+'t']].filter(Boolean).join(' ')]);
+    const jobs=(v.trabajos||[]).map(j=>`<div class="glass pad" style="padding:12px;margin-bottom:8px;background:rgba(255,255,255,.04)"><b>${esc(j.empresa)}</b>${j.puesto?' · '+esc(j.puesto):''}<div class="mut small">${esc([j.desde,j.hasta].filter(Boolean).join(' – '))}${j.motivo?' · '+esc(t('Salida'))+': '+esc(j.motivo):''}${j.tel?' · '+esc(t('Referencia'))+': '+esc(j.tel):''}</div></div>`).join('');
+    const docs=Object.entries(d.docs||{}).map(([k,x])=>`<a href="${esc(x.data)}" download="${esc(x.name)}">${/^image\//.test(x.type)?`<img src="${esc(x.data)}" alt="">`:'<span style="font-size:30px">📄</span>'}<span>${esc(t(FD[k]||k))}</span></a>`).join('');
+    $('fvB').innerHTML=`<p class="mut small">${t('Recibido el {a}',{a:fmtAt(d.submitted_at)})}</p>${dl(FV.map(f=>[t(f[1]),v[f[0]]]))}
+      <h3 style="margin:14px 0 6px">${t('Contactos de emergencia')}</h3>${dl(em)}
+      ${jobs?`<h3 style="margin:14px 0 6px">${t('Trabajos anteriores')}</h3>${jobs}`:''}
+      <h3 style="margin:14px 0 8px">${t('Documentos')}</h3>${docs?`<div class="fvd">${docs}</div><p class="mut small" style="margin-top:6px">${t('Toca un documento para descargarlo.')}</p>`:`<p class="mut">${t('No envió documentos.')}</p>`}`}
+  catch(z){$('fvB').innerHTML=`<p class="mut">${t('No se pudieron cargar los datos. Intenta de nuevo.')}</p>`}}
+$('fvNo').onclick=()=>$('fvM').classList.remove('on');
 
 /* ---------- ajustes ---------- */
 function rAj(){
