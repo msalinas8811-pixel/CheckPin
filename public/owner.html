@@ -101,6 +101,17 @@ section{animation:in .45s cubic-bezier(.2,.8,.2,1)}
 .cred dd{margin:0;font-weight:800;word-break:break-all}
 .btn.wa{border:0;color:#04201c;background:linear-gradient(135deg,#7ef0a0,#25d366)}
 .warn{font-size:13px;color:var(--amber);margin-top:6px}
+.bk{margin-top:18px}.bkH{display:flex;gap:14px;align-items:center;margin-bottom:16px}
+.bkI{width:46px;height:46px;flex:none;border-radius:14px;display:grid;place-items:center;color:#04201c;background:linear-gradient(135deg,var(--mint),var(--teal));box-shadow:0 8px 22px rgba(25,194,168,.3)}
+.bkI svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.bkG{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.bkB{display:grid;gap:8px;align-content:start;padding:16px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);transition:background .2s}.bkB:hover{background:rgba(255,255,255,.075)}
+.bkB .btn{justify-self:start;margin-top:4px}
+.rsL{display:grid;gap:8px;margin:12px 0}
+.rsL div{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.05);font-size:14px}
+.rsL span{color:var(--mut)}
+.rsL .new{color:var(--amber);font-weight:700}
+.rsW{padding:12px 14px;border-radius:14px;background:rgba(255,111,97,.12);border:1px solid rgba(255,111,97,.35);font-size:14px;line-height:1.5}.rsW b{color:#ffb3a8}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,calc(100% + 60px));visibility:hidden;z-index:40;max-width:min(560px,92vw);padding:14px 18px;transition:transform .35s cubic-bezier(.2,.8,.2,1),visibility .35s}
 .toast.on{transform:translate(-50%,0);visibility:visible}
 .spin{width:22px;height:22px;border-radius:50%;border:3px solid rgba(255,255,255,.2);border-top-color:var(--mint);animation:sp 1s linear infinite;margin:30px auto}
@@ -141,6 +152,13 @@ section{animation:in .45s cubic-bezier(.2,.8,.2,1)}
     </div>
     <div class="glass pad">
       <div id="list" class="list"><div class="spin"></div></div>
+    </div>
+    <div class="glass pad bk">
+      <div class="bkH"><span class="bkI"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/></svg></span><div><h2 style="margin:0">Respaldo y restauración</h2><p class="mut small">Copias en archivo de los datos de las empresas: cuenta, usuarios, empleados, expedientes, documentos, marcas y planilla. Para respaldar una sola empresa usa su botón «Respaldo».</p></div></div>
+      <div class="bkG">
+        <div class="bkB"><b>Respaldo de toda la app</b><span class="mut small">Un archivo con todas las empresas. Guárdalo en Google Drive.</span><button class="btn pri" id="bkAll">Descargar respaldo completo</button></div>
+        <div class="bkB"><b>Restaurar</b><span class="mut small">Acepta el respaldo de una empresa o el de toda la app. Solo cambia las empresas que estén en el archivo; las demás no se tocan.</span><button class="btn" id="bkUp">Elegir archivo…</button><input type="file" id="bkFile" accept=".json,application/json" class="hide"></div>
+      </div>
     </div>
   </section>
 </main>
@@ -187,6 +205,17 @@ section{animation:in .45s cubic-bezier(.2,.8,.2,1)}
   </div>
 </form></div>
 
+<div class="modal" id="mRs"><form class="glass pad" id="fRs" autocomplete="off">
+  <h2>Restaurar respaldo</h2>
+  <p class="mut small" id="rsS"></p>
+  <label id="rsWhichL" style="margin-top:12px">Qué restaurar<select id="rsWhich"></select></label>
+  <div class="rsL" id="rsL"></div>
+  <div class="rsW"><b>Esto reemplaza datos.</b> Cada empresa restaurada vuelve a como estaba en la fecha del respaldo: su cuenta, usuarios y contraseñas, empleados, marcas y planilla. Lo registrado después se pierde. Si la empresa ya no existe, se vuelve a crear. Antes de restaurar se descarga sola una copia de lo que hay ahora.</div>
+  <label style="margin-top:14px">Para confirmar escribe RESTAURAR<input id="rsC" autocapitalize="characters" required></label>
+  <p class="err" id="rsE" role="alert"></p>
+  <div class="bar" style="justify-content:flex-end"><button class="btn" type="button" data-close>Cancelar</button><button class="btn no" type="submit" id="rsGo">Restaurar</button></div>
+</form></div>
+
 <div class="modal" id="mAsk"><div class="glass pad"><h2 id="aT"></h2><p class="mut" id="aB"></p><div class="bar" style="margin-top:18px;justify-content:flex-end"><button class="btn" data-close>Cancelar</button><button class="btn no" id="aOk">Confirmar</button></div></div></div>
 
 <div class="toast glass" id="toast" role="status"></div>
@@ -218,12 +247,13 @@ function render(){
     <div class="ava">${esc(c.name.split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase())}</div>
     <div><div class="nm">${esc(c.name)}<span class="chip ${on?'on':'off'}">${on?'Activa':'Suspendida'}</span></div>
       <div class="meta"><span>Código <span class="code">${esc(c.code)}</span></span><span>${esc(CTY[c.country]||c.country)}</span><span>Admin: ${esc(c.admin_email||'—')}</span><span>${c.employees||0} empleados</span><span>Último ingreso: ${ago(c.last_login_at)}</span>${c.notes?`<span>${esc(c.notes)}</span>`:''}</div></div>
-    <div class="acts bar"><button class="btn sm" data-share="${c.id}">Enviar accesos</button><button class="btn sm" data-edit="${c.id}">Editar</button><button class="btn sm ${on?'no':'pri'}" data-st="${c.id}">${on?'Suspender':'Activar'}</button></div></div>`}).join('');
+    <div class="acts bar"><button class="btn sm" data-share="${c.id}">Enviar accesos</button><button class="btn sm" data-edit="${c.id}">Editar</button><button class="btn sm" data-bk="${c.id}">Respaldo</button><button class="btn sm ${on?'no':'pri'}" data-st="${c.id}">${on?'Suspender':'Activar'}</button></div></div>`}).join('');
 }
 $('q').oninput=render;
 async function loadList(){C=await api('/api/owner/companies');render()}
 
-$('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const c=C.find(x=>x.id===(b.dataset.edit||b.dataset.st||b.dataset.share));if(!c)return;
+$('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const c=C.find(x=>x.id===(b.dataset.edit||b.dataset.st||b.dataset.share||b.dataset.bk));if(!c)return;
+  if(b.dataset.bk){b.disabled=true;getBackup('?company='+encodeURIComponent(c.id)).then(()=>toast('Respaldo de '+c.name+' descargado')).catch(err=>toast(err.message)).finally(()=>b.disabled=false);return}
   if(b.dataset.share){showCred('Enviar accesos',c,null);return}
   if(b.dataset.st){const on=c.status==='active';
     ask(on?'Suspender '+c.name:'Activar '+c.name,on?'Sus usuarios ya no podrán entrar ni marcar. Los datos se conservan y puedes activarla cuando quieras.':'La empresa vuelve a tener acceso a la app.',on?'Suspender':'Activar',async()=>{
@@ -258,6 +288,38 @@ function showCred(title,c,pass){$('cT').textContent=title;
   $('cMail').href='mailto:'+encodeURIComponent(c.admin_email||'')+'?subject='+encodeURIComponent('Tus accesos a CheckPin · '+c.name)+'&body='+encodeURIComponent(credTxt.replace(/\*/g,''));
   open('mCred')}
 $('cCopy').onclick=async()=>{try{await navigator.clipboard.writeText(credTxt);toast('Datos copiados')}catch(e){toast('No se pudo copiar; selecciónalos a mano.')}};
+
+/* ---------- respaldo y restauración ---------- */
+async function getBackup(q){const r=await fetch('/api/owner/backup'+(q||''));if(!r.ok){let d={};try{d=await r.json()}catch(e){}throw new Error(d.error||'No se pudo descargar el respaldo.')}
+  const name=((r.headers.get('content-disposition')||'').match(/filename="([^"]+)"/)||[])[1]||'checkpin-respaldo.json';
+  const a=document.createElement('a');a.href=URL.createObjectURL(await r.blob());a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
+$('bkAll').onclick=async()=>{const b=$('bkAll');b.disabled=true;toast('Preparando respaldo…');try{await getBackup('');toast('Respaldo completo descargado')}catch(err){toast(err.message)}finally{b.disabled=false}};
+let RB=null;
+const fdt=s=>new Date(s).toLocaleString('es-419',{dateStyle:'long',timeStyle:'short'});
+const rsList=()=>RB.kind==='app'?RB.companies:[RB];
+function rsRender(){const only=$('rsWhich').value;const L=rsList().filter(c=>!only||c.company.id===only);
+  $('rsL').innerHTML=L.map(c=>{const d=c.state.data||{};const ex=C.some(x=>x.id===c.company.id);
+    return `<div><b>${esc(c.company.name)}</b><span>${(d.emps||[]).length} empleados · ${(d.marks||[]).length} marcas${ex?'':' · <span class="new">se vuelve a crear</span>'}</span></div>`}).join('')}
+$('bkUp').onclick=()=>{$('bkFile').value='';$('bkFile').click()};
+$('bkFile').onchange=async()=>{const f=$('bkFile').files[0];if(!f)return;let b;
+  try{b=JSON.parse(await f.text())}catch(e){toast('No se pudo leer el archivo.');return}
+  if(!b||b.app!=='CheckPin'||!(b.kind==='app'&&Array.isArray(b.companies)||b.kind==='company'&&b.company)){toast('El archivo no es un respaldo de CheckPin.');return}
+  RB=b;const L=rsList();
+  $('rsS').textContent=(b.kind==='app'?'Respaldo completo de la app':'Respaldo de '+b.company.name)+' · '+fdt(b.created_at)+(b.kind==='company'&&b.scope!=='owner'?' · hecho por la empresa (no incluye cuenta ni usuarios)':'');
+  $('rsWhich').innerHTML=(L.length>1?`<option value="">Todas las empresas del archivo (${L.length})</option>`:'')+L.map(c=>`<option value="${esc(c.company.id)}">${esc(c.company.name)}</option>`).join('');
+  $('rsWhichL').classList.toggle('hide',L.length<2);rsRender();$('rsC').value='';$('rsE').textContent='';open('mRs');setTimeout(()=>$('rsC').focus(),60)};
+$('rsWhich').onchange=rsRender;
+$('fRs').onsubmit=async e=>{e.preventDefault();if(!RB)return;if($('rsC').value.trim().toUpperCase()!=='RESTAURAR'){$('rsE').textContent='Escribe RESTAURAR para confirmar.';return}
+  const go=$('rsGo');go.disabled=true;
+  try{const only=$('rsWhich').value;const ids=rsList().filter(c=>!only||c.company.id===only).map(c=>c.company.id);
+    $('rsE').textContent='Guardando una copia de lo que hay ahora…';
+    if(ids.length===1&&C.some(x=>x.id===ids[0]))await getBackup('?company='+encodeURIComponent(ids[0]));else await getBackup('');
+    $('rsE').textContent='Restaurando…';
+    const r=await api('/api/owner/restore',{method:'POST',body:JSON.stringify({backup:RB,only})});
+    const bad=r.results.filter(x=>!x.ok);
+    if(bad.length){$('rsE').textContent=bad.map(x=>x.name+': '+x.error).join(' · ');await loadList();return}
+    close($('fRs'));RB=null;await loadList();toast(r.results.length===1?r.results[0].name+' restaurada':r.results.length+' empresas restauradas')}
+  catch(err){$('rsE').textContent=err.message}finally{go.disabled=false}};
 
 (async()=>{
   const e=new URLSearchParams(location.search).get('error');if(e){history.replaceState(null,'','/owner')}
