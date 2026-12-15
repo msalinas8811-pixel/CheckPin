@@ -307,6 +307,7 @@ body.admin .tabs a.on{color:#fff}
 @media(max-width:600px){#dPl .av{display:none}#dPl .c0 .mut{max-width:150px;overflow:hidden;text-overflow:ellipsis}#dPl th:nth-child(2),#dPl td:nth-child(2),#dPl th:nth-child(3),#dPl td:nth-child(3){display:none}#dPl th,#dPl td{padding:10px}.st5{grid-template-columns:1fr 1fr}.st5>:last-child{grid-column:1/-1}.ds{gap:10px;padding:14px}.sic{width:40px;height:40px;border-radius:12px}.donut{grid-template-columns:140px 1fr;gap:16px}.dn{width:140px;height:140px}.dnc{width:140px}.dnc b{font-size:28px}.bars{height:180px;gap:6px}.bv{font-size:10.5px}.quick{grid-template-columns:1fr 1fr}}
 /* empleado */
 .cpin{justify-content:center;margin-top:18px}.cpin .pin{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.35);color:#fff}.cpin .pin::placeholder{color:rgba(255,255,255,.7)}.cpin #pinHint{flex-basis:100%;text-align:center;color:rgba(255,255,255,.85)}
+.pinbox{position:relative;display:inline-flex}.pin.masked{-webkit-text-security:disc;text-security:disc}.pinbox .pin{width:176px;padding-left:44px;padding-right:44px}.pineye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:0;border-radius:10px;background:none;color:inherit;opacity:.75;cursor:pointer;display:grid;place-items:center}.pineye.on{opacity:1;color:#fff}.pineye svg.i{width:18px;height:18px}
 .ecol{display:grid;gap:18px;align-content:start}.whoc{grid-column:1/-1}
 .hero{position:relative;overflow:hidden;text-align:center;padding:0 20px 22px}
 .waves{position:absolute;left:0;top:0;width:100%;height:128px;pointer-events:none}
@@ -384,7 +385,7 @@ body.admin .tabs a.on{color:#fff}
       <div class="clockcard" id="punchCard">
         <div class="clock" id="clk">--:--</div>
         <div class="pinrow cpin">
-          <input id="pin" class="pin" type="password" inputmode="numeric" maxlength="4" placeholder="PIN" aria-label="PIN del empleado" autocomplete="off">
+          <span class="pinbox"><input id="pin" class="pin masked" type="text" name="cp-pin-code" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="PIN" aria-label="PIN del empleado" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore data-bwignore data-form-type="other"><button type="button" class="pineye" id="pinEye" aria-label="Ver PIN" title="Ver PIN"></button></span>
           <span class="mut small" id="pinHint">Elige tu nombre y escribe tu PIN de 4 dígitos.</span>
         </div>
         <div class="punch" id="punch">
@@ -712,7 +713,7 @@ check:'<path d="M20 6 9 17l-5-5"/>',home:'<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 
 table:'<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M12 3v18M3 9h18M3 15h18"/>',
 adj:'<path d="M12 20h9"/><path d="M16.38 3.62a1 1 0 0 1 3 3L7.37 18.64a2 2 0 0 1-.86.5l-2.87.84a.5.5 0 0 1-.62-.62l.84-2.87a2 2 0 0 1 .5-.86z"/>'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICO[n]||''}</svg>`;
-const DECO=[['#nav a[data-v=panel]','home'],['#calI','cal'],['#bInI','login'],['#bOutI','logout'],['#todI','clock'],['#dI1','donut'],['#dI2','chart'],['#dI3','wallet'],['#dI4','zap'],['#dGen','pdf'],['#tbBell','bell'],['#nav a[data-v=equipo]','approve'],['#nav a[data-v=aprobaciones]','clock'],['#nav a[data-v=planilla]','wallet'],['#nav a[data-v=expedientes]','team'],['#nav a[data-v=ajustes]','settings'],
+const DECO=[['#pinEye','eye'],['#nav a[data-v=panel]','home'],['#calI','cal'],['#bInI','login'],['#bOutI','logout'],['#todI','clock'],['#dI1','donut'],['#dI2','chart'],['#dI3','wallet'],['#dI4','zap'],['#dGen','pdf'],['#tbBell','bell'],['#nav a[data-v=equipo]','approve'],['#nav a[data-v=aprobaciones]','clock'],['#nav a[data-v=planilla]','wallet'],['#nav a[data-v=expedientes]','team'],['#nav a[data-v=ajustes]','settings'],
  ['#toAdm','shield'],['#toEmp','back'],['#logout','logout'],['#sOut','logout'],['#apAll','check'],['#pdfAll','files'],['#pdfPl','pdf'],['#cp','table'],['#addE','plus'],['#sSave','save'],['#sHere','pin'],['#sReset','reset'],['#kCopy','copy'],['#kWa','chat'],['#gGo','login'],['#tUndo','reset']];
 function deco(){DECO.forEach(([q,n])=>document.querySelectorAll(q).forEach(el=>{if(!el.querySelector('svg.i'))el.insertAdjacentHTML('afterbegin',ic(n))}));
   ['#logout','#toEmp'].forEach(q=>{const b=document.querySelector(q);if(b){b.classList.add('icoOnly');b.title=b.textContent.trim();b.setAttribute('aria-label',b.title)}})}
@@ -793,7 +794,8 @@ function rWeek(){
 }
 $('emps').onclick=ev=>{const c=ev.target.closest('.emp');if(!c)return;sel=c.dataset.id;$('pin').value='';rMarcar();$('pin').focus()};
 $('emps').onkeydown=ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();ev.target.click()}};
-$('pin').oninput=()=>{$('pin').value=$('pin').value.replace(/\D/g,'');if(KIOSK){kOk=null;updBig();if($('pin').value.length===4&&sel)kVerify();else $('pinHint').textContent=t('Elige tu nombre y escribe tu PIN de 4 dígitos.');return}updBig();$('pinHint').textContent=t($('pin').value.length===4&&$('big').disabled?'PIN incorrecto. En el ejemplo es 1234.':'Elige tu nombre y escribe tu PIN de 4 dígitos.')};
+$('pinEye').onclick=()=>{const i=$('pin');i.classList.toggle('masked');$('pinEye').classList.toggle('on',!i.classList.contains('masked'));i.focus()};
+$('pin').oninput=()=>{const v=$('pin').value.replace(/\D/g,'').slice(0,4);if($('pin').value!==v)$('pin').value=v;if(KIOSK){kOk=null;updBig();if($('pin').value.length===4&&sel)kVerify();else $('pinHint').textContent=t('Elige tu nombre y escribe tu PIN de 4 dígitos.');return}updBig();$('pinHint').textContent=t($('pin').value.length===4&&$('big').disabled?'PIN incorrecto. En el ejemplo es 1234.':'Elige tu nombre y escribe tu PIN de 4 dígitos.')};
 $('pin').onkeydown=ev=>{if(ev.key==='Enter'&&!$('big').disabled)$('big').click()};
 
 function getPos(){
