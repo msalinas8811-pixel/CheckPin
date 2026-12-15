@@ -403,6 +403,38 @@ function kioskView(S: State) {
   };
 }
 
+// ---------- intentos de PIN (bloqueo tras varios fallos) ----------
+const PIN_MAX_FAILS = 5, PIN_LOCK_MS = 5 * 60_000;
+let pinTableReady = false;
+async function pinTable(env: Env) {
+  if (pinTableReady) return;
+  await env.DB.prepare("CREATE TABLE IF NOT EXISTS pin_attempts (company_id TEXT NOT NULL, emp_id TEXT NOT NULL, fails INTEGER NOT NULL DEFAULT 0, locked_until INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (company_id, emp_id))").run();
+  pinTableReady = true;
+}
+/** Revisa el PIN con bloqueo temporal. Devuelve null si es correcto, o la respuesta de error. */
+async function checkPin(env: Env, companyId: string, e: { id: string; pin?: string } | undefined, pin: unknown): Promise<Response | null> {
+  if (!e) return err(401, "PIN incorrecto.");
+  await pinTable(env);
+  const now = Date.now();
+  const row = await env.DB.prepare("SELECT fails, locked_until FROM pin_attempts WHERE company_id = ? AND emp_id = ?")
+    .bind(companyId, e.id).first<{ fails: number; locked_until: number }>();
+  if (row && row.locked_until > now) {
+    const min = Math.ceil((row.locked_until - now) / 60_000);
+    return err(429, `Demasiados intentos. Espera ${min} min.`, { wait: min });
+  }
+  const ok = !!e.pin && /^\d{4}$/.test(String(pin || "")) && safeEqual(String(pin), String(e.pin));
+  if (ok) {
+    if (row) await env.DB.prepare("DELETE FROM pin_attempts WHERE company_id = ? AND emp_id = ?").bind(companyId, e.id).run();
+    return null;
+  }
+  const fails = (row && row.locked_until <= now && row.locked_until ? 0 : row?.fails || 0) + 1;
+  const lock = fails >= PIN_MAX_FAILS ? now + PIN_LOCK_MS : 0;
+  await env.DB.prepare("INSERT INTO pin_attempts (company_id, emp_id, fails, locked_until) VALUES (?, ?, ?, ?) ON CONFLICT(company_id, emp_id) DO UPDATE SET fails = excluded.fails, locked_until = excluded.locked_until")
+    .bind(companyId, e.id, lock ? 0 : fails, lock).run();
+  if (lock) return err(429, `Demasiados intentos. Espera ${PIN_LOCK_MS / 60_000} min.`, { wait: PIN_LOCK_MS / 60_000 });
+  return err(401, "PIN incorrecto.", { left: PIN_MAX_FAILS - fails });
+}
+
 async function kioskApi(req: Request, env: Env, token: string, action: string | undefined) {
   const co = await env.DB.prepare("SELECT id, name, code, country, status FROM companies WHERE kiosk_token = ?")
     .bind(token).first<{ id: string; name: string; code: string; country: string; status: string }>();
@@ -414,6 +446,14 @@ async function kioskApi(req: Request, env: Env, token: string, action: string | 
     return json({ company: { name: co.name, country: co.country }, data: row ? kioskView(JSON.parse(row.data)) : null, version: row?.version || 0 });
   }
 
+  if (action === "pin" && req.method === "POST") {
+    const b = await body<{ emp?: string; pin?: string }>(req);
+    const row = await env.DB.prepare("SELECT data FROM company_state WHERE company_id = ?").bind(co.id).first<{ data: string }>();
+    const S = row ? (JSON.parse(row.data) as State) : null;
+    const bad = await checkPin(env, co.id, S?.emps.find((x) => x.id === b.emp), b.pin);
+    return bad || json({ ok: true });
+  }
+
   if (action === "punch" && req.method === "POST") {
     const b = await body<{ emp?: string; pin?: string; lat?: number; lng?: number; sim?: boolean; date?: string; tzo?: number }>(req);
     for (let attempt = 0; attempt < 4; attempt++) {
@@ -421,7 +461,9 @@ async function kioskApi(req: Request, env: Env, token: string, action: string | 
       if (!row) return err(409, "La empresa aún no tiene empleados.");
       const S = JSON.parse(row.data) as State;
       const e = S.emps.find((x) => x.id === b.emp);
-      if (!e || !e.pin || !safeEqual(String(b.pin || ""), String(e.pin))) return err(401, "PIN incorrecto.");
+      if (attempt === 0) { const bad = await checkPin(env, co.id, e, b.pin); if (bad) return bad; }
+      else if (!e || !e.pin || !safeEqual(String(b.pin || ""), String(e.pin))) return err(401, "PIN incorrecto.");
+      if (!e) return err(401, "PIN incorrecto.");
       if (typeof b.lat !== "number" || typeof b.lng !== "number") return err(400, "Falta la ubicación.");
       if (S.demo === "real" && b.sim) return err(403, "Se requiere el GPS real del dispositivo.");
       const d = Math.round(distM({ lat: b.lat, lng: b.lng }, S.biz));
@@ -576,7 +618,7 @@ export default {
         return ownerApi(req, env, path, owner);
       }
 
-      const k = path.match(/^\/api\/kiosk\/([\w-]{16,64})(?:\/(punch))?$/);
+      const k = path.match(/^\/api\/kiosk\/([\w-]{16,64})(?:\/(punch|pin))?$/);
       if (k) return kioskApi(req, env, k[1], k[2]);
 
       const fm = path.match(/^\/api\/f\/([\w-]{16,64})$/);
