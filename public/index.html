@@ -184,6 +184,21 @@ body.admin-mode #toAdm,body.admin-mode #toEmp{display:none!important}
 .linkbox code{flex:1 1 220px;font-size:13px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.07);border:1px solid var(--line);word-break:break-all}
 .cobox{display:grid;gap:4px;margin-top:18px;padding:14px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1)}
 
+/* jornada */
+.jor{grid-column:1/-1;min-width:0;border:1px solid var(--line);border-radius:18px;padding:14px 16px 16px;margin:4px 0 0;display:grid;gap:12px;background:rgba(255,255,255,.03)}
+.jor legend{display:flex;align-items:center;gap:8px;padding:0 6px;font-weight:800;font-size:15px}
+.jseg{flex-wrap:wrap;width:max-content;max-width:100%}
+.sch{display:grid;gap:6px}
+.schr{display:grid;grid-template-columns:auto minmax(80px,1fr) minmax(0,150px) auto minmax(0,150px) 64px;align-items:center;gap:10px;padding:6px 10px;border-radius:12px;background:rgba(255,255,255,.04);transition:opacity .2s ease}
+.schr input[type=time]{min-height:38px;padding:4px 8px}
+.schr.off input[type=time]{opacity:.35;pointer-events:none}.schr.off b{color:var(--mut)}
+.schr .sh{text-align:right}
+.sw{position:relative;display:inline-block;width:40px;height:24px;flex:none}.sw input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer;z-index:1}
+.sw span{position:absolute;inset:0;border-radius:12px;background:rgba(255,255,255,.15);transition:background-color .2s ease}
+.sw span::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .2s var(--ease-out,ease-out)}
+.sw input:checked+span{background:var(--teal)}.sw input:checked+span::after{transform:translateX(16px)}
+.sw input:focus-visible+span{outline:2px solid var(--mint);outline-offset:2px}
+@media(max-width:600px){.schr{grid-template-columns:auto 1fr 1fr auto;grid-template-areas:'sw nm nm sh' 'ta ta tb tb';row-gap:8px}.schr .sw{grid-area:sw}.schr b{grid-area:nm}.schr .sh{grid-area:sh}.schr .ta{grid-area:ta}.schr .tb{grid-area:tb}.schr .dash{display:none}.jseg{width:100%;display:flex}.jseg button{flex:1;padding:0 6px;font-size:13.5px}}
 /* ---------- diseño 2: íconos, navegación animada y movimiento ---------- */
 :root{--ease-out:cubic-bezier(.23,1,.32,1);--ease-io:cubic-bezier(.77,0,.175,1);--ease-drawer:cubic-bezier(.32,.72,0,1)}
 svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -429,6 +444,7 @@ const EN={
 };
 Object.assign(EN,{'Formulario para el empleado':'Employee self-service form','Cargando…':'Loading…','Recibido el {a}':'Received {a}','Pendiente de llenar':'Not filled in yet','Envía este enlace al empleado para que llene sus datos personales, dirección, contactos de emergencia, trabajos anteriores y documentos. Lo que envíe se copia a este expediente.':'Send this link to the employee so they fill in their personal details, address, emergency contacts, past jobs and documents. What they send is copied to this file.','Copiar':'Copy','Correo':'Email','Ver datos enviados':'View submitted data','Crear enlace':'Create link','No se pudo crear el enlace. Revisa tu conexión.':'Could not create the link. Check your connection.','Hola {a}, por favor llena tus datos para tu expediente en {b} en este enlace: {c}':'Hi {a}, please fill in your details for your employee file at {b} using this link: {c}','Tus datos para {a}':'Your details for {a}','Enlace copiado':'Link copied','Nombre completo':'Full name','Fecha de nacimiento':'Date of birth','Teléfono':'Phone','Documento de identidad':'ID document','Estado civil':'Marital status','Dirección':'Address','Municipio':'Municipality','Departamento / provincia':'State / province','Introducción':'About me','Estudios y habilidades':'Education and skills','Foto personal':'Photo','Documento de identidad (frente)':'ID document (front)','Documento de identidad (atrás)':'ID document (back)','Antecedentes penales':'Criminal record certificate','Solvencia policial':'Police clearance','Datos enviados por {a}':'Data sent by {a}','Contacto {a}':'Contact {a}','Salida':'Left because','Referencia':'Reference','Contactos de emergencia':'Emergency contacts','Trabajos anteriores':'Past jobs','Documentos':'Documents','Toca un documento para descargarlo.':'Tap a document to download it.','No envió documentos.':'No documents sent.','No se pudieron cargar los datos. Intenta de nuevo.':'Could not load the data. Try again.','Cerrar':'Close'});
 Object.assign(EN,{'Tiempo':'Time','Ingresos':'Earnings','Descuentos':'Deductions','Días':'Days','Forma':'Type','H. normales':'Reg. hours','H. extra':'OT hours','Salario':'Salary','Extra':'Overtime','Total':'Total','Faltas':'Absences','Adelantos':'Advances','pend.':'pending','Líquido':'Net pay'});
+Object.assign(EN,{'Jornada de trabajo':'Work schedule','Según la ley':'By law','Por horas':'By hours','Por horario':'Fixed schedule','Usa la jornada del país: {a} h diarias y {b} h semanales. Lo que pase de ahí es hora extra.':'Uses the country\'s workday: {a} h a day and {b} h a week. Anything beyond that is overtime.','Horas diarias':'Daily hours','Horas semanales':'Weekly hours','Cuenta las horas trabajadas sin importar la hora de entrada. Extra = lo que pase de la meta diaria o semanal.':'Counts hours worked regardless of clock-in time. Overtime = anything beyond the daily or weekly target.','Entrada':'In','Salida':'Out','Copiar lunes a todos los días activos':'Copy Monday to all active days','Solo cuenta como normal el tiempo dentro del horario. Lo trabajado fuera del horario, o en un día libre, se envía como extra para aprobar. Descanso de {a} min si el turno pasa de 6 h.':'Only time within the schedule counts as regular. Time outside the schedule, or on a day off, goes to approval as overtime. {a}-minute break if the shift is over 6 h.','Libre':'Off','Total semanal: {a} h':'Weekly total: {a} h','Revisa las horas diarias y semanales.':'Check the daily and weekly hours.','Revisa la hora de entrada y salida de {a}.':'Check the in and out time for {a}.','Activa al menos un día de trabajo.':'Turn on at least one workday.','Domingo':'Sunday','Lunes':'Monday','Martes':'Tuesday','Miércoles':'Wednesday','Jueves':'Thursday','Viernes':'Friday','Sábado':'Saturday','Jornada':'Schedule','Horario fijo':'Fixed','Ley':'Law'});
 const SRC_EN={SV:'Day shift 8 h/day and 44 h/week; overtime paid at +100% (Labor Code, arts. 161 and 169). ISSS 3% capped at a $1,000 monthly salary ($500 per pay period) and AFP 7.25% capped at $7,045.06 a month. «Statutory» also withholds income tax with the current semi-monthly table (exempt up to $275; 10% over $275 + $8.83; 20% over $447.62 + $30; 30% over $1,019.05 + $144.28), computed on salary minus ISSS and AFP. Income tax 10% for those withheld as services. Reference minimum wage for commerce and services $408.80: check for a 2026 update. The 60-minute unpaid break is an assumption; adjust it for your business.',GT:'Unverified assumption: 8 h/day, 48 h/week, overtime +50%, IGSS 4.83%.',HN:'Unverified assumption: 8 h/day, 44 h/week, day overtime +25%, IHSS 2.5%, RAP 1.5%.',CR:'Unverified assumption: 8 h/day, 48 h/week, overtime +50%, CCSS employee 10.67%.',PA:'Unverified assumption: 8 h/day, 48 h/week, day overtime +25%, CSS 9.75%, education insurance 1.25%.',MX:'Unverified assumption: 8 h/day, 48 h/week (gradual reform to 40 h under way), first 9 weekly overtime hours paid double; hours beyond 9 are paid triple and the prototype does not apply that yet.',CO:'Unverified assumption: 44 h/week maximum since July 2026 (Law 2101), day overtime +25%, health 4% and pension 4%.'};
 let LANG='es';try{const l=localStorage.getItem('asist.lang');LANG=l==='en'||l==='es'?l:((navigator.language||'').startsWith('en')?'en':'es')}catch(e){}
 const LOC=()=>LANG==='en'?'en-US':'es';
@@ -465,7 +481,7 @@ const money=n=>{try{return new Intl.NumberFormat('es-419',{style:'currency',curr
 const emp=id=>S.emps.find(e=>e.id===id);
 const ini=n=>n.split(' ').filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
 const monday=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());const k=(x.getDay()+6)%7;x.setDate(x.getDate()-k);return x};
-const rate=e=>e.salary/30/R().daily;
+const rate=e=>e.salary/30/(jor(e).daily||R().daily);
 const dt=(s,o)=>parseYmd(s).toLocaleDateString(LOC(),o);
 
 /* ---------- nube (D1): cada empresa guarda sus datos en el servidor ---------- */
@@ -501,12 +517,26 @@ function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.emps)r
 
 function distM(a,b){const r=6371000,k=Math.PI/180,dl=(b.lat-a.lat)*k,dn=(b.lng-a.lng)*k;const x=Math.sin(dl/2)**2+Math.cos(a.lat*k)*Math.cos(b.lat*k)*Math.sin(dn/2)**2;return 2*r*Math.asin(Math.sqrt(x))}
 
+/* jornada por empleado: 'ley' (reglas del país), 'horas' (meta diaria y semanal propia) o 'horario' (entrada y salida por día) */
+const toMin=x=>{const m=/^(\d{1,2}):(\d{2})$/.exec(x||'');return m?(+m[1])*60+(+m[2]):null};
+function slotH(sl,brk){if(!sl||!sl.on)return 0;const a=toMin(sl.a),b=toMin(sl.b);if(a==null||b==null)return 0;let h=((b>a?b:b+1440)-a)/60;if(h>6)h-=brk/60;return Math.max(0,h)}
+function jor(e,r){r=r||R();const jt=e&&e.jt||'ley';
+  if(jt==='horas')return{jt,daily:+e.hd>0?+e.hd:r.daily,weekly:+e.hw>0?+e.hw:r.weekly};
+  if(jt==='horario'&&Array.isArray(e.sch)){const hs=e.sch.map(x=>slotH(x,r.brk)).filter(h=>h>0);const wk=hs.reduce((a,h)=>a+h,0);
+    return{jt,sch:e.sch,daily:hs.length?wk/hs.length:r.daily,weekly:wk||r.weekly}}
+  return{jt:'ley',daily:r.daily,weekly:r.weekly}}
+function JL(e){const j=jor(e);return j.jt==='horas'?`${h1(j.daily)} h · ${h1(j.weekly)} h`:j.jt==='horario'?t('Horario fijo'):t('Ley')}
 function closeShift(m){
-  const r=R();let worked=(m.out-m.in)/36e5;
+  const r=R(),J=jor(emp(m.emp),r);const raw=(m.out-m.in)/36e5;let worked=raw;
   if(worked>6)worked-=r.brk/60;worked=Math.max(0,worked);
-  const wk=ymd(monday(parseYmd(m.date)));
-  const before=S.marks.filter(x=>x.emp===m.emp&&x.id!==m.id&&x.out&&x.date<m.date&&ymd(monday(parseYmd(x.date)))===wk).reduce((a,x)=>a+(x.normal||0),0);
-  const normal=Math.min(worked,r.daily,Math.max(0,r.weekly-before));
+  let normal;
+  if(J.sch){const tz=m.tz!=null?m.tz:new Date(m.in).getTimezoneOffset();const [y,mo,d]=m.date.split('-').map(Number);const dw=new Date(Date.UTC(y,mo-1,d)).getUTCDay();const sl=J.sch[dw];
+    if(sl&&sl.on&&toMin(sl.a)!=null&&toMin(sl.b)!=null){const base=Date.UTC(y,mo-1,d)+tz*6e4;const st=base+toMin(sl.a)*6e4;let en=base+toMin(sl.b)*6e4;if(en<=st)en+=864e5;
+      const ov=Math.max(0,Math.min(m.out,en)-Math.max(m.in,st))/36e5;normal=Math.min(worked,Math.max(0,ov-(raw>6?r.brk/60:0)))}
+    else normal=0}
+  else{const wk=ymd(monday(parseYmd(m.date)));
+    const before=S.marks.filter(x=>x.emp===m.emp&&x.id!==m.id&&x.out&&x.date<m.date&&ymd(monday(parseYmd(x.date)))===wk).reduce((a,x)=>a+(x.normal||0),0);
+    normal=Math.min(worked,J.daily,Math.max(0,J.weekly-before))}
   const extra=Math.round((worked-normal)*100)/100;
   m.worked=worked;m.normal=normal;m.extra=extra;
   if(extra>=0.25){S.ot.push({id:uid(),emp:m.emp,mark:m.id,date:m.date,h:extra,st:'pend',at:Date.now()})}
@@ -557,7 +587,7 @@ save:'<path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2
 trash:'<path d="M3 6h18M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2"/>',
 pin:'<path d="M20 10c0 4.99-5.54 10.19-7.4 11.8a1 1 0 0 1-1.2 0C9.54 20.19 4 14.99 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',
 reset:'<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
-check:'<path d="M20 6 9 17l-5-5"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',
+check:'<path d="M20 6 9 17l-5-5"/>',clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',
 table:'<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M12 3v18M3 9h18M3 15h18"/>',
 adj:'<path d="M12 20h9"/><path d="M16.38 3.62a1 1 0 0 1 3 3L7.37 18.64a2 2 0 0 1-.86.5l-2.87.84a.5.5 0 0 1-.62-.62l.84-2.87a2 2 0 0 1 .5-.86z"/>'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICO[n]||''}</svg>`;
@@ -659,7 +689,7 @@ $('big').onclick=async()=>{
   setGeo('ok',t('Dentro del área · {a} m del negocio',{a:d})+(p.sim?t(' (simulado)'):''));
   if(KIOSK)return kpunch(e,p,b);
   const om=openMark(e.id),now=Date.now();
-  if(!om){const m={id:uid(),emp:e.id,date:ymd(new Date()),in:now,out:null,inD:d};S.marks.push(m);save();
+  if(!om){const m={id:uid(),emp:e.id,date:ymd(new Date()),in:now,out:null,inD:d,tz:new Date().getTimezoneOffset()};S.marks.push(m);save();
     toast(t('Entrada registrada, {a}: {b}',{a:e.name.split(' ')[0],b:hm(now)}),()=>{S.marks=S.marks.filter(x=>x.id!==m.id)});}
   else{om.out=now;om.outD=d;const n0=S.ot.length;closeShift(om);save();const added=S.ot.length>n0?S.ot[S.ot.length-1]:null;
     toast(t('Salida {a} · {b} h normales a planilla',{a:hm(now),b:h1(om.normal)})+(om.extra>=.25?t(' · {a} h extra enviadas a aprobación',{a:h1(om.extra)}):''),()=>{om.out=null;om.outD=null;delete om.normal;delete om.extra;delete om.worked;if(added)S.ot=S.ot.filter(x=>x.id!==added.id)});}
@@ -716,10 +746,10 @@ function rPlan(){
   $('plStats').innerHTML=[[t('Líquido a pagar'),money(sum('net')),'acc'],[t('Total ingresos'),money(sum('ing')),''],[t('Total descuentos'),money(sum('ded')),''],[t('Extra por aprobar'),h1(sum('hp'))+' h','warn']].map(s=>`<div class="glass stat ${s[2]}"><span class="mut small">${s[0]}</span><b>${s[1]}</b></div>`).join('');
   const dn=r.ded.map(d=>t(d.n));
   const nd=dn.length,mo=v=>v?money(v):'<span class="z">—</span>',neg=v=>v?'-'+money(v):'<span class="z">—</span>',lawSum=j=>r2(plRows.reduce((s,x)=>s+(x.law[j]?x.law[j].v:0),0));
-  $('plT').innerHTML=`<thead><tr class="grp"><th class="c0" rowspan="2">${t('Empleado')}</th><th colspan="4" class="gs">${t('Tiempo')}</th><th colspan="4" class="gs gi">${t('Ingresos')}</th><th colspan="${nd+4}" class="gs gd">${t('Descuentos')}</th><th rowspan="2" class="gs gn">${t('Líquido')}</th><th rowspan="2" class="gs"><span class="sr">${t('Acciones')}</span></th></tr>
-   <tr><th class="gs">${t('Días')}</th><th>${t('Forma')}</th><th>${t('H. normales')}</th><th>${t('H. extra')}</th><th class="gs">${t('Salario')}</th><th>${t('Extra')}</th><th>${t('Bonos')}</th><th>${t('Total')}</th>${dn.map((n,j)=>`<th${j?'':' class="gs"'}>${esc(n)}</th>`).join('')}<th${nd?'':' class="gs"'}>${t('Renta')}</th><th>${t('Faltas')}</th><th>${t('Adelantos')}</th><th>${t('Total')}</th></tr></thead><tbody>`+
-   plRows.map((x,i)=>`<tr><td class="c0"><b>${esc(x.e.name)}</b><div class="mut">${esc([x.e.role,x.e.doc].filter(Boolean).join(' · '))}</div><div class="mnet">${t('Líquido')}: ${money(x.net)}</div></td><td class="gs">${x.days}</td><td class="l">${MD(x.mode)}</td><td>${h1(x.hn)}</td><td>${x.ho?h1(x.ho):'<span class="z">—</span>'}${x.hp?`<div><span class="pill pend">+${h1(x.hp)} ${t('pend.')}</span></div>`:''}</td><td class="gs">${money(x.base)}</td><td>${mo(x.ex)}</td><td>${mo(x.bo)}</td><td class="b">${money(x.ing)}</td>${dn.map((n,j)=>`<td${j?'':' class="gs"'}>${neg(x.law[j]&&x.law[j].v)}</td>`).join('')}<td${nd?'':' class="gs"'}>${neg(x.isr)}</td><td>${neg(x.fa)}</td><td>${neg(x.ot)}</td><td class="b">${neg(x.ded)}</td><td class="gs gn b">${money(x.net)}</td><td class="gs"><div class="acts"><button class="btn xs" data-adj="${i}" title="${t('Ajustes')}">${ic('adj')}${t('Ajustes')}</button><button class="btn xs pri" data-pdf="${i}" title="${t('Boleta')}">${ic('pdf')}${t('Boleta')}</button></div></td></tr>`).join('')+
-   `</tbody><tfoot><tr><td class="c0">${t('Total ({a})',{a:plRows.length})}<div class="mnet">${money(sum('net'))}</div></td><td class="gs"></td><td></td><td>${h1(sum('hn'))}</td><td>${sum('ho')?h1(sum('ho')):'<span class="z">—</span>'}</td><td class="gs">${money(sum('base'))}</td><td>${mo(sum('ex'))}</td><td>${mo(sum('bo'))}</td><td>${money(sum('ing'))}</td>${dn.map((n,j)=>`<td${j?'':' class="gs"'}>${neg(lawSum(j))}</td>`).join('')}<td${nd?'':' class="gs"'}>${neg(sum('isr'))}</td><td>${neg(sum('fa'))}</td><td>${neg(sum('ot'))}</td><td>${neg(sum('ded'))}</td><td class="gs gn">${money(sum('net'))}</td><td class="gs"></td></tr></tfoot>`;
+  $('plT').innerHTML=`<thead><tr class="grp"><th class="c0" rowspan="2">${t('Empleado')}</th><th colspan="5" class="gs">${t('Tiempo')}</th><th colspan="4" class="gs gi">${t('Ingresos')}</th><th colspan="${nd+4}" class="gs gd">${t('Descuentos')}</th><th rowspan="2" class="gs gn">${t('Líquido')}</th><th rowspan="2" class="gs"><span class="sr">${t('Acciones')}</span></th></tr>
+   <tr><th class="gs">${t('Días')}</th><th>${t('Jornada')}</th><th>${t('Forma')}</th><th>${t('H. normales')}</th><th>${t('H. extra')}</th><th class="gs">${t('Salario')}</th><th>${t('Extra')}</th><th>${t('Bonos')}</th><th>${t('Total')}</th>${dn.map((n,j)=>`<th${j?'':' class="gs"'}>${esc(n)}</th>`).join('')}<th${nd?'':' class="gs"'}>${t('Renta')}</th><th>${t('Faltas')}</th><th>${t('Adelantos')}</th><th>${t('Total')}</th></tr></thead><tbody>`+
+   plRows.map((x,i)=>`<tr><td class="c0"><b>${esc(x.e.name)}</b><div class="mut">${esc([x.e.role,x.e.doc].filter(Boolean).join(' · '))}</div><div class="mnet">${t('Líquido')}: ${money(x.net)}</div></td><td class="gs">${x.days}</td><td class="l">${JL(x.e)}</td><td class="l">${MD(x.mode)}</td><td>${h1(x.hn)}</td><td>${x.ho?h1(x.ho):'<span class="z">—</span>'}${x.hp?`<div><span class="pill pend">+${h1(x.hp)} ${t('pend.')}</span></div>`:''}</td><td class="gs">${money(x.base)}</td><td>${mo(x.ex)}</td><td>${mo(x.bo)}</td><td class="b">${money(x.ing)}</td>${dn.map((n,j)=>`<td${j?'':' class="gs"'}>${neg(x.law[j]&&x.law[j].v)}</td>`).join('')}<td${nd?'':' class="gs"'}>${neg(x.isr)}</td><td>${neg(x.fa)}</td><td>${neg(x.ot)}</td><td class="b">${neg(x.ded)}</td><td class="gs gn b">${money(x.net)}</td><td class="gs"><div class="acts"><button class="btn xs" data-adj="${i}" title="${t('Ajustes')}">${ic('adj')}${t('Ajustes')}</button><button class="btn xs pri" data-pdf="${i}" title="${t('Boleta')}">${ic('pdf')}${t('Boleta')}</button></div></td></tr>`).join('')+
+   `</tbody><tfoot><tr><td class="c0">${t('Total ({a})',{a:plRows.length})}<div class="mnet">${money(sum('net'))}</div></td><td class="gs"></td><td></td><td></td><td>${h1(sum('hn'))}</td><td>${sum('ho')?h1(sum('ho')):'<span class="z">—</span>'}</td><td class="gs">${money(sum('base'))}</td><td>${mo(sum('ex'))}</td><td>${mo(sum('bo'))}</td><td>${money(sum('ing'))}</td>${dn.map((n,j)=>`<td${j?'':' class="gs"'}>${neg(lawSum(j))}</td>`).join('')}<td${nd?'':' class="gs"'}>${neg(sum('isr'))}</td><td>${neg(sum('fa'))}</td><td>${neg(sum('ot'))}</td><td>${neg(sum('ded'))}</td><td class="gs gn">${money(sum('net'))}</td><td class="gs"></td></tr></tfoot>`;
   $('plNote').textContent=t('Igual que en tu planilla de Importoys: salario quincenal = salario mensual ÷ 2 (proporcional si no completa los 15 días), pago los días 15 y 30. Cada empleado se paga «De ley» ({a}), con «Renta 10%» o «Sin descuentos». Las horas extra entran solas cuando se aprueban (valor hora = salario ÷ 30 ÷ {b} h, recargo +{c}%). Revisa los montos con tu contador antes de pagar.',{a:r.ded.map(d=>t(d.n)+' '+d.p+'%'+(d.cap?t(' con tope de {a} por quincena',{a:money(d.cap/2)}):'')).join(', ')+(S.country==='SV'?', '+t('renta según la tabla de retención'):''),b:r.daily,c:r.ot});
 }
 $('pMon').onchange=()=>{if($('pMon').value){PK=$('pMon').value;rPlan()}};
@@ -831,11 +861,14 @@ function rExp(){
   $('eDet').innerHTML=`<div class="bar"><div class="av" style="width:64px;height:64px;font-size:22px;background:${esc(e.color)}">${esc(ini(e.name))}</div><div class="grow"><h1 style="font-size:clamp(26px,3.5vw,36px)">${esc(e.name)}</h1><p class="mut">${esc(e.role)} · ${esc(e.dept)}</p></div></div>
   <div class="stats"><div class="glass stat"><span class="mut small">${t('Antigüedad')}</span><b>${t('{a} años',{a:h1(yrs)})}</b></div><div class="glass stat"><span class="mut small">${t('Horas este mes')}</span><b>${h1(hn)} h</b></div><div class="glass stat acc"><span class="mut small">${t('Extra aprobadas este mes')}</span><b>${h1(ho)} h</b></div><div class="glass stat"><span class="mut small">${t('Valor hora')}</span><b>${money(rate(e))}</b></div></div>
   <form id="ef" class="form">${F.map(f=>`<label class="${f[3]?'full':''}">${t(f[1])}${f[2]==='sel'?`<select id="f-${f[0]}">${Object.keys(MODE).map(k=>`<option value="${k}"${(e.desc||'1')===k?' selected':''}>${MD(k)}</option>`).join('')}</select>`:f[2]==='area'?`<textarea id="f-${f[0]}" rows="3">${esc(e[f[0]])}</textarea>`:`<input id="f-${f[0]}" type="${f[2]}" value="${esc(e[f[0]])}"${f[2]==='number'?' step="0.01" min="0"':''}${f[0]==='pin'?' maxlength="4" inputmode="numeric"':''}>`}</label>`).join('')}
+  ${jorForm(e)}
   <div class="bar full" style="grid-column:1/-1"><button class="btn pri" type="submit">${ic('save')}${t('Guardar expediente')}</button><button class="btn no" type="button" id="del">${ic('trash')}${t('Dar de baja')}</button></div></form>
   ${R().minWage&&e.salary<R().minWage?`<p class="note" style="color:var(--amber)">${t('El salario está por debajo del mínimo de referencia ({a}). Revisa el sector que aplica.',{a:money(R().minWage)})}</p>`:''}
   <div class="glass pad" id="fCard" style="margin-top:16px"></div>`;
   loadFormCard(e);
-  $('ef').onsubmit=ev=>{ev.preventDefault();const prev={...e};F.forEach(f=>{let v=$('f-'+f[0]).value;if(f[2]==='number')v=Math.max(0,parseFloat(v)||0);e[f[0]]=v});if(!/^\d{4}$/.test(e.pin)){e.pin=prev.pin;toast(t('El PIN debe tener 4 dígitos.'));}save();rExp();toast(t('Expediente guardado'),()=>Object.assign(e,prev))};
+  jorWire();
+  $('ef').onsubmit=ev=>{ev.preventDefault();const prev={...e};F.forEach(f=>{let v=$('f-'+f[0]).value;if(f[2]==='number')v=Math.max(0,parseFloat(v)||0);e[f[0]]=v});
+    const jr=jorRead();if(jr.err){Object.assign(e,prev);toast(jr.err);return}Object.assign(e,jr.v);if(!/^\d{4}$/.test(e.pin)){e.pin=prev.pin;toast(t('El PIN debe tener 4 dígitos.'));}save();rExp();toast(t('Expediente guardado'),()=>Object.assign(e,prev))};
   $('del').onclick=()=>ask(t('Dar de baja'),t('Se quitará a {a} de la lista de empleados. Sus marcas quedan en el historial.',{a:e.name}),()=>{const i=S.emps.indexOf(e);S.emps.splice(i,1);cur=null;if(sel===e.id)sel=null;save();rExp();toast(t('Empleado dado de baja'),()=>{S.emps.splice(i,0,e);cur=e.id})});
 }
 $('eList').onclick=ev=>{const r=ev.target.closest('[data-id]');if(r){cur=r.dataset.id;rExp()}};
@@ -843,6 +876,30 @@ $('eList').onkeydown=ev=>{if(ev.key==='Enter')ev.target.click()};
 $('q').oninput=rExp;
 $('addE').onclick=()=>{const e={id:'e'+uid(),name:t('Nuevo empleado'),role:t('Puesto'),dept:t('Área'),salary:R().minWage||0,doc:'',nit:'',isss:'',afp:'',desc:'1',start:ymd(new Date()),phone:'',email:'',pin:String(1000+Math.floor(Math.random()*9000)),emerg:'',notes:'',color:COLORS[S.emps.length%COLORS.length]};S.emps.push(e);cur=e.id;save();rExp();$('f-name').select()};
 
+/* ---------- jornada en el expediente ---------- */
+const DOW=[1,2,3,4,5,6,0],DN=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+const defSch=()=>[0,1,2,3,4,5,6].map(d=>d===0?{on:false,a:'08:00',b:'17:00'}:d===6?{on:true,a:'08:00',b:'12:00'}:{on:true,a:'08:00',b:'17:00'});
+function jorForm(e){const r=R(),jt=e.jt||'ley',sch=Array.isArray(e.sch)?e.sch:defSch();
+  return `<fieldset class="jor full"><legend>${ic('clock')}${t('Jornada de trabajo')}</legend>
+  <div class="seg jseg" role="radiogroup" id="jSeg">${[['ley','Según la ley'],['horas','Por horas'],['horario','Por horario']].map(([k,l])=>`<button type="button" role="radio" data-j="${k}" aria-checked="${jt===k}" class="${jt===k?'on':''}">${t(l)}</button>`).join('')}</div>
+  <p class="mut small jp" data-p="ley">${t('Usa la jornada del país: {a} h diarias y {b} h semanales. Lo que pase de ahí es hora extra.',{a:h1(r.daily),b:h1(r.weekly)})}</p>
+  <div class="jp" data-p="horas"><div class="form"><label>${t('Horas diarias')}<input id="j-hd" type="number" min="1" max="16" step="0.5" value="${esc(e.hd||r.daily)}"></label><label>${t('Horas semanales')}<input id="j-hw" type="number" min="1" max="80" step="0.5" value="${esc(e.hw||r.weekly)}"></label></div>
+   <p class="mut small" style="margin-top:6px">${t('Cuenta las horas trabajadas sin importar la hora de entrada. Extra = lo que pase de la meta diaria o semanal.')}</p></div>
+  <div class="jp" data-p="horario"><div class="sch">${DOW.map(d=>{const sl=sch[d]||{};return `<div class="schr${sl.on?'':' off'}" data-d="${d}"><label class="sw"><input type="checkbox" ${sl.on?'checked':''} aria-label="${t(DN[d])}"><span></span></label><b>${t(DN[d])}</b><input class="ta" type="time" value="${esc(sl.a||'08:00')}" aria-label="${t('Entrada')}"><span class="mut dash">–</span><input class="tb" type="time" value="${esc(sl.b||'17:00')}" aria-label="${t('Salida')}"><span class="mut small sh"></span></div>`}).join('')}</div>
+   <div class="bar" style="margin-top:8px;justify-content:space-between"><button class="btn sm" type="button" id="jCopy">${ic('copy')}${t('Copiar lunes a todos los días activos')}</button><span class="small" id="jTot"></span></div>
+   <p class="mut small" style="margin-top:6px">${t('Solo cuenta como normal el tiempo dentro del horario. Lo trabajado fuera del horario, o en un día libre, se envía como extra para aprobar. Descanso de {a} min si el turno pasa de 6 h.',{a:r.brk})}</p></div></fieldset>`}
+function jorSel(){const b=document.querySelector('#jSeg .on');return b?b.dataset.j:'ley'}
+function jorSync(){const j=jorSel();document.querySelectorAll('.jor .jp').forEach(x=>x.hidden=x.dataset.p!==j);
+  let tot=0;document.querySelectorAll('.schr').forEach(rw=>{const [c,a,b]=rw.querySelectorAll('input');const h=slotH({on:c.checked,a:a.value,b:b.value},R().brk);rw.classList.toggle('off',!c.checked);rw.querySelector('.sh').textContent=c.checked?h1(h)+' h':t('Libre');tot+=h});
+  if($('jTot'))$('jTot').textContent=t('Total semanal: {a} h',{a:h1(tot)})}
+function jorWire(){$('jSeg').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;document.querySelectorAll('#jSeg button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-checked',x===b)});jorSync()};
+  document.querySelector('.sch').oninput=jorSync;
+  $('jCopy').onclick=()=>{const rs=[...document.querySelectorAll('.schr')],[,a,b]=rs[0].querySelectorAll('input');rs.forEach(rw=>{const i=rw.querySelectorAll('input');if(i[0].checked){i[1].value=a.value;i[2].value=b.value}});jorSync()};jorSync()}
+function jorRead(){const jt=jorSel(),v={jt};
+  if(jt==='horas'){const hd=parseFloat($('j-hd').value),hw=parseFloat($('j-hw').value);if(!(hd>0&&hd<=16&&hw>0&&hw<=80))return{err:t('Revisa las horas diarias y semanales.')};v.hd=hd;v.hw=hw}
+  if(jt==='horario'){const sch=[];let any=false;for(const rw of document.querySelectorAll('.schr')){const [c,a,b]=rw.querySelectorAll('input');sch[+rw.dataset.d]={on:c.checked,a:a.value,b:b.value};if(c.checked){any=true;if(toMin(a.value)==null||toMin(b.value)==null||a.value===b.value)return{err:t('Revisa la hora de entrada y salida de {a}.',{a:t(DN[+rw.dataset.d])})}}}
+    if(!any)return{err:t('Activa al menos un día de trabajo.')};v.sch=sch}
+  return{v}}
 /* ---------- formulario que llena el empleado ---------- */
 const formUrl=tk=>location.origin+'/f/'+tk;
 const CC={SV:'503',GT:'502',HN:'504',CR:'506',PA:'507',MX:'52',CO:'57'};
@@ -923,7 +980,7 @@ setInterval(pull,15000);document.addEventListener('visibilitychange',()=>{if(!do
 async function kpull(){if(document.hidden||$('big').classList.contains('busy'))return;
   try{const r=await API('/api/kiosk/'+KIOSK);if(!r.ok)return;const d=await r.json();if(d.data&&d.version!==VER){VER=d.version;replaceS(d.data);rMarcar()}}catch(e){}}
 async function kpunch(e,p,b){b.classList.add('busy');
-  try{const r=await API('/api/kiosk/'+KIOSK+'/punch',{method:'POST',body:JSON.stringify({emp:e.id,pin:$('pin').value,lat:p.lat,lng:p.lng,sim:!!p.sim,date:ymd(new Date())})});const d=await r.json().catch(()=>({}));
+  try{const r=await API('/api/kiosk/'+KIOSK+'/punch',{method:'POST',body:JSON.stringify({emp:e.id,pin:$('pin').value,lat:p.lat,lng:p.lng,sim:!!p.sim,date:ymd(new Date()),tzo:new Date().getTimezoneOffset()})});const d=await r.json().catch(()=>({}));
     b.classList.remove('busy');
     if(r.status===401){setGeo('',t('Ubicación aún no verificada'));$('pin').value='';updBig();$('pinHint').textContent=t('PIN incorrecto.');b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),500);$('pin').focus();return}
     if(r.status===403&&d.error==='fuera'){setGeo('bad',t('Fuera del área: estás a {a} m (máximo {b} m)',{a:Number(d.dist).toLocaleString(LOC()),b:d.rad}));b.classList.add('shake');setTimeout(()=>b.classList.remove('shake'),500);return}

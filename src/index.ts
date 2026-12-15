@@ -319,7 +319,7 @@ async function companyApi(req: Request, env: Env, path: string, ctx: CompanyCtx)
 // Los empleados no ven salarios ni datos personales: el servidor solo entrega lo necesario
 // para marcar, y valida el PIN y la ubicación al registrar la marca.
 
-type Mark = { id: string; emp: string; date: string; in: number; out: number | null; inD?: number; outD?: number | null; worked?: number; normal?: number; extra?: number };
+type Mark = { id: string; emp: string; date: string; in: number; out: number | null; inD?: number; outD?: number | null; worked?: number; normal?: number; extra?: number; tz?: number };
 type Ot = { id: string; emp: string; mark: string; date: string; h: number; st: string; at: number };
 type State = {
   country: string; demo?: string; biz: { name: string; lat: number; lng: number; rad: number };
@@ -336,16 +336,46 @@ function mondayOf(date: string) {
 }
 
 /** Igual que closeShift() de la app: horas normales a planilla y extra a aprobación. */
+type Slot = { on?: boolean; a?: string; b?: string };
+const toMin = (x?: string) => { const m = /^(\d{1,2}):(\d{2})$/.exec(x || ""); return m ? +m[1] * 60 + +m[2] : null; };
+
+/** Jornada del empleado: 'ley' (reglas del país), 'horas' (meta propia) u 'horario' (entrada y salida por día). Igual que jor() de la app. */
+function jornada(e: Record<string, unknown> | undefined, r: { daily: number; weekly: number }) {
+  const jt = (e?.jt as string) || "ley";
+  if (jt === "horas") return { daily: +(e!.hd as number) > 0 ? +(e!.hd as number) : r.daily, weekly: +(e!.hw as number) > 0 ? +(e!.hw as number) : r.weekly, sch: null };
+  if (jt === "horario" && Array.isArray(e!.sch)) return { daily: r.daily, weekly: r.weekly, sch: e!.sch as Slot[] };
+  return { daily: r.daily, weekly: r.weekly, sch: null };
+}
+
 function closeShift(S: State, m: Mark): Ot | null {
   const r = S.rules[S.country];
-  let worked = ((m.out as number) - m.in) / 36e5;
+  const J = jornada(S.emps.find((x) => x.id === m.emp), r);
+  const raw = ((m.out as number) - m.in) / 36e5;
+  let worked = raw;
   if (worked > 6) worked -= r.brk / 60;
   worked = Math.max(0, worked);
-  const wk = mondayOf(m.date);
-  const before = S.marks
-    .filter((x) => x.emp === m.emp && x.id !== m.id && x.out && x.date < m.date && mondayOf(x.date) === wk)
-    .reduce((a, x) => a + (x.normal || 0), 0);
-  const normal = Math.min(worked, r.daily, Math.max(0, r.weekly - before));
+  let normal: number;
+  if (J.sch) {
+    // El horario está en hora local del negocio; m.tz es el desfase del dispositivo al marcar (minutos, como getTimezoneOffset).
+    const tz = typeof m.tz === "number" ? m.tz : 360;
+    const [y, mo, d] = m.date.split("-").map(Number);
+    const sl = J.sch[new Date(Date.UTC(y, mo - 1, d)).getUTCDay()];
+    const a = toMin(sl?.a), b = toMin(sl?.b);
+    if (sl?.on && a !== null && b !== null) {
+      const base = Date.UTC(y, mo - 1, d) + tz * 6e4;
+      const st = base + a * 6e4;
+      let en = base + b * 6e4;
+      if (en <= st) en += 864e5;
+      const ov = Math.max(0, Math.min(m.out as number, en) - Math.max(m.in, st)) / 36e5;
+      normal = Math.min(worked, Math.max(0, ov - (raw > 6 ? r.brk / 60 : 0)));
+    } else normal = 0;
+  } else {
+    const wk = mondayOf(m.date);
+    const before = S.marks
+      .filter((x) => x.emp === m.emp && x.id !== m.id && x.out && x.date < m.date && mondayOf(x.date) === wk)
+      .reduce((a, x) => a + (x.normal || 0), 0);
+    normal = Math.min(worked, J.daily, Math.max(0, J.weekly - before));
+  }
   const extra = Math.round((worked - normal) * 100) / 100;
   m.worked = worked; m.normal = normal; m.extra = extra;
   if (extra < 0.25) return null;
@@ -385,7 +415,7 @@ async function kioskApi(req: Request, env: Env, token: string, action: string | 
   }
 
   if (action === "punch" && req.method === "POST") {
-    const b = await body<{ emp?: string; pin?: string; lat?: number; lng?: number; sim?: boolean; date?: string }>(req);
+    const b = await body<{ emp?: string; pin?: string; lat?: number; lng?: number; sim?: boolean; date?: string; tzo?: number }>(req);
     for (let attempt = 0; attempt < 4; attempt++) {
       const row = await env.DB.prepare("SELECT data, version FROM company_state WHERE company_id = ?").bind(co.id).first<{ data: string; version: number }>();
       if (!row) return err(409, "La empresa aún no tiene empleados.");
@@ -400,7 +430,8 @@ async function kioskApi(req: Request, env: Env, token: string, action: string | 
       const date = /^\d{4}-\d{2}-\d{2}$/.test(String(b.date)) ? String(b.date) : new Date(now).toISOString().slice(0, 10);
       let m = S.marks.find((x) => x.emp === e.id && !x.out);
       let ot: Ot | null = null;
-      if (!m) { m = { id: randomId(6), emp: e.id, date, in: now, out: null, inD: d }; S.marks.push(m); }
+      const tz = typeof b.tzo === "number" && Math.abs(b.tzo) <= 840 ? Math.round(b.tzo) : undefined;
+      if (!m) { m = { id: randomId(6), emp: e.id, date, in: now, out: null, inD: d, tz }; S.marks.push(m); }
       else { m.out = now; m.outD = d; ot = closeShift(S, m); }
       const r = await env.DB.prepare("UPDATE company_state SET data = ?, version = version + 1, updated_at = datetime('now') WHERE company_id = ? AND version = ?")
         .bind(JSON.stringify(S), co.id, row.version).run();
