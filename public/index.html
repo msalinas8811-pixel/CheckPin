@@ -154,6 +154,13 @@ label.full{grid-column:1/-1}
 .modal.on{display:grid}
 .modal .glass{max-width:420px;width:100%;background:rgba(10,36,52,.92)}
 .note{font-size:13px;color:var(--mut);margin-top:10px}
+.bk{grid-column:1/-1}.bkH{display:flex;gap:14px;align-items:center;margin-bottom:16px}
+.bkI{width:46px;height:46px;flex:none;border-radius:14px;display:grid;place-items:center;color:#04201c;background:linear-gradient(135deg,var(--mint),var(--teal));box-shadow:0 8px 22px rgba(25,194,168,.3)}.bkI svg.i{width:24px;height:24px;margin:0}
+.bkG{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.bkB{display:grid;gap:8px;align-content:start;padding:16px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);transition:background .2s,transform .2s}.bkB:hover{background:rgba(255,255,255,.075)}
+.bkB .btn{justify-self:start;margin-top:4px}
+.rsW{padding:12px 14px;border-radius:14px;background:rgba(255,111,97,.12);border:1px solid rgba(255,111,97,.35);font-size:14px;line-height:1.5}.rsW b{color:#ffb3a8}
+.lbl{display:grid;gap:4px;font-size:14px;color:var(--mut);font-weight:600}
 .tabs2{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
 .tabs2 button.on{border-color:var(--mint);color:var(--mint)}
 .tbl input{width:110px;min-height:38px;text-align:right}
@@ -589,6 +596,13 @@ body.admin .tabs a.on{color:#fff}
       <div class="scroll" style="margin-top:12px"><table class="tbl" id="rT"></table></div>
       <p class="note" id="rSrc"></p>
     </div>
+    <div class="glass pad bk" id="bkCard">
+      <div class="bkH"><span class="bkI" id="bkI"></span><div><h2 style="margin:0">Respaldo y restauración</h2><p class="mut small">Una copia de todos los datos de tu empresa: empleados, expedientes, documentos, marcas, horas extra, planilla y configuración.</p></div></div>
+      <div class="bkG">
+        <div class="bkB"><b>Descargar respaldo</b><span class="mut small">Se guarda un archivo en tu computadora o celular. Guárdalo también en Google Drive o en tu correo.</span><button class="btn pri" id="bkDl">Descargar respaldo</button><span class="mut small" id="bkLast"></span></div>
+        <div class="bkB"><b>Restaurar un respaldo</b><span class="mut small">Reemplaza los datos actuales por los del archivo. Antes de restaurar se descarga sola una copia de lo que hay ahora.</span><button class="btn" id="bkUp">Elegir archivo…</button><input type="file" id="bkFile" accept=".json,application/json" class="hide"></div>
+      </div>
+    </div>
   </div>
 </section>
 </div>
@@ -609,6 +623,12 @@ body.admin .tabs a.on{color:#fff}
 </div><p class="note">Las horas extra no se escriben aquí: entran solas cuando el supervisor las aprueba.</p>
 <div class="bar" style="justify-content:flex-end;margin-top:12px"><button class="btn" type="button" id="adjNo">Cancelar</button><button class="btn pri" type="submit">Guardar</button></div></form></div>
 <div class="modal" id="fvM"><div class="glass pad" style="max-width:680px;max-height:88vh;overflow:auto"><h2 id="fvT"></h2><div id="fvB"></div><div class="bar" style="margin-top:16px;justify-content:flex-end"><button class="btn" type="button" id="fvNo">Cerrar</button></div></div></div>
+<div class="modal" id="rsM"><form class="glass pad" id="rsF" style="max-width:540px"><h2>Restaurar respaldo</h2><p class="mut small" id="rsS"></p>
+<dl class="fv" id="rsD"></dl>
+<div class="rsW"><b>Esto reemplaza los datos actuales.</b> <span>Los empleados, marcas, horas extra, planilla y configuración de ahora se cambian por los del respaldo. Lo que se haya registrado después de la fecha del respaldo se pierde. Antes de restaurar se descarga sola una copia de los datos actuales.</span></div>
+<label class="lbl" style="margin-top:14px">Contraseña del administrador<input id="rsP" type="password" autocomplete="current-password" maxlength="100" required></label>
+<p class="small" id="rsE" role="alert" style="color:#ff9a8a;min-height:20px;margin-top:6px"></p>
+<div class="bar" style="justify-content:flex-end"><button class="btn" type="button" id="rsNo">Cancelar</button><button class="btn no" type="submit" id="rsGo">Restaurar</button></div></form></div>
 <div class="modal" id="modal"><div class="glass pad"><h2 id="mT"></h2><p class="mut" id="mB"></p><div class="bar" style="margin-top:18px;justify-content:flex-end"><button class="btn" id="mNo">Cancelar</button><button class="btn no" id="mOk">Confirmar</button></div></div></div>
 
 <script>
@@ -656,6 +676,16 @@ Object.assign(EN,{'Jornada de trabajo':'Work schedule','Según la ley':'By law',
 Object.assign(EN,{'Escribe tu nombre…':'Type your name…','Buscar mi nombre':'Search my name','Filtrar por letra':'Filter by letter','Todos':'All','{a} empleados':'{a} employees','No hay nadie con ese nombre. Borra e intenta de nuevo.':'Nobody by that name. Clear it and try again.','Sin empleados todavía.':'No employees yet.','Cambiar':'Change','Esta semana: {a} h normales · {b} h extra':'This week: {a} regular h · {b} overtime h'});
 Object.assign(EN,{'Panel':'Dashboard','Asistencia':'Attendance','Configuración':'Settings','Panel administrativo':'Admin dashboard','Hola':'Hello','Hola, {a}':'Hello, {a}','Elige tu nombre para marcar':'Pick your name to clock in','¿Quién eres?':'Who are you?','Mis marcaciones de hoy':'My punches today','Tiempo trabajado':'Time worked','Asistencia del día':"Today's attendance",'Horas de la semana':'Hours this week','Planilla del período':'Payroll this period','Generar planilla':'Run payroll','Accesos rápidos':'Quick actions','Presentes hoy':'Present today','Horas trabajadas':'Hours worked','A tiempo':'On time','Tarde':'Late','Ausentes':'Absent','Período: {a} – {b}':'Period: {a} – {b}','H. ordinarias':'Regular hrs','Total horas':'Total hours','Total a pagar':'Net pay','Registrar empleado':'Add employee','Asignar horario':'Set schedule','Aprobar horas extra':'Approve overtime','Calcular planilla':'Calculate payroll'});
 Object.assign(EN,{'Verificando PIN…':'Checking PIN…','PIN correcto. Ya puedes marcar.':'PIN OK. You can clock in now.','Demasiados intentos. Espera {a} min.':'Too many attempts. Wait {a} min.','PIN incorrecto. Te quedan {a} intentos.':'Wrong PIN. {a} attempts left.','PIN incorrecto. Te queda 1 intento.':'Wrong PIN. 1 attempt left.'});
+Object.assign(EN,{'Respaldo y restauración':'Backup and restore','Una copia de todos los datos de tu empresa: empleados, expedientes, documentos, marcas, horas extra, planilla y configuración.':'A copy of all your company data: employees, files, documents, punches, overtime, payroll and settings.',
+'Descargar respaldo':'Download backup','Se guarda un archivo en tu computadora o celular. Guárdalo también en Google Drive o en tu correo.':'A file is saved to your computer or phone. Also keep it in Google Drive or your email.',
+'Restaurar un respaldo':'Restore a backup','Reemplaza los datos actuales por los del archivo. Antes de restaurar se descarga sola una copia de lo que hay ahora.':'Replaces the current data with the data in the file. Before restoring, a copy of what is there now is downloaded automatically.',
+'Elegir archivo…':'Choose file…','Restaurar respaldo':'Restore backup','Esto reemplaza los datos actuales.':'This replaces the current data.',
+'Los empleados, marcas, horas extra, planilla y configuración de ahora se cambian por los del respaldo. Lo que se haya registrado después de la fecha del respaldo se pierde. Antes de restaurar se descarga sola una copia de los datos actuales.':'Current employees, punches, overtime, payroll and settings are replaced by those in the backup. Anything recorded after the backup date is lost. Before restoring, a copy of the current data is downloaded automatically.',
+'Contraseña del administrador':'Admin password','Restaurar':'Restore','Preparando respaldo…':'Preparing backup…','Respaldo descargado':'Backup downloaded','No se pudo descargar el respaldo.':'Could not download the backup.',
+'Último respaldo en este equipo: {a}':'Last backup on this device: {a}','El archivo no es un respaldo de empresa de CheckPin.':'The file is not a CheckPin company backup.','Este respaldo es de otra empresa ({a}). Solo puedes restaurar respaldos de {b}.':'This backup belongs to another company ({a}). You can only restore backups of {b}.',
+'Respaldo de {a}':'Backup of {a}','Fecha del respaldo':'Backup date','Empleados':'Employees','Marcas':'Punches','Horas extra':'Overtime','Formularios de empleados':'Employee forms',
+'Escribe tu contraseña.':'Enter your password.','Contraseña incorrecta.':'Incorrect password.','Guardando una copia de los datos actuales…':'Saving a copy of the current data…','Restaurando…':'Restoring…',
+'Respaldo restaurado: {a} empleados y {b} marcas':'Backup restored: {a} employees and {b} punches','No se pudo restaurar.':'Could not restore.','Sin conexión. Conéctate a internet para restaurar.':'Offline. Connect to the internet to restore.','No se pudo leer el archivo.':'Could not read the file.'});
 const SRC_EN={SV:'Day shift 8 h/day and 44 h/week; overtime paid at +100% (Labor Code, arts. 161 and 169). ISSS 3% capped at a $1,000 monthly salary ($500 per pay period) and AFP 7.25% capped at $7,045.06 a month. «Statutory» also withholds income tax with the current semi-monthly table (exempt up to $275; 10% over $275 + $8.83; 20% over $447.62 + $30; 30% over $1,019.05 + $144.28), computed on salary minus ISSS and AFP. Income tax 10% for those withheld as services. Reference minimum wage for commerce and services $408.80: check for a 2026 update. The 60-minute unpaid break is an assumption; adjust it for your business.',GT:'Unverified assumption: 8 h/day, 48 h/week, overtime +50%, IGSS 4.83%.',HN:'Unverified assumption: 8 h/day, 44 h/week, day overtime +25%, IHSS 2.5%, RAP 1.5%.',CR:'Unverified assumption: 8 h/day, 48 h/week, overtime +50%, CCSS employee 10.67%.',PA:'Unverified assumption: 8 h/day, 48 h/week, day overtime +25%, CSS 9.75%, education insurance 1.25%.',MX:'Unverified assumption: 8 h/day, 48 h/week (gradual reform to 40 h under way), first 9 weekly overtime hours paid double; hours beyond 9 are paid triple and the prototype does not apply that yet.',CO:'Unverified assumption: 44 h/week maximum since July 2026 (Law 2101), day overtime +25%, health 4% and pension 4%.'};
 let LANG='es';try{const l=localStorage.getItem('asist.lang');LANG=l==='en'||l==='es'?l:((navigator.language||'').startsWith('en')?'en':'es')}catch(e){}
 const LOC=()=>LANG==='en'?'en-US':'es';
@@ -800,10 +830,13 @@ pin:'<path d="M20 10c0 4.99-5.54 10.19-7.4 11.8a1 1 0 0 1-1.2 0C9.54 20.19 4 14.
 reset:'<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
 check:'<path d="M20 6 9 17l-5-5"/>',home:'<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',user:'<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',bell:'<path d="M10.27 21a2 2 0 0 0 3.46 0"/><path d="M3.26 15.33A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.67C19.41 13.96 18 12.5 18 8A6 6 0 0 0 6 8c0 4.5-1.41 5.96-2.74 7.33"/>',cal:'<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/>',chart:'<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9M13 17V5M8 17v-3"/>',donut:'<path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/>',zap:'<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>',clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',x:'<path d="M18 6 6 18M6 6l12 12"/>',
 table:'<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M12 3v18M3 9h18M3 15h18"/>',
+download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
+upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/>',
+backup:'<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/><path d="M3 12a9 3 0 0 0 18 0"/>',
 adj:'<path d="M12 20h9"/><path d="M16.38 3.62a1 1 0 0 1 3 3L7.37 18.64a2 2 0 0 1-.86.5l-2.87.84a.5.5 0 0 1-.62-.62l.84-2.87a2 2 0 0 1 .5-.86z"/>'};
 const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICO[n]||''}</svg>`;
 const DECO=[['#pinEye','eye'],['#nav a[data-v=panel]','home'],['#calI','cal'],['#bInI','login'],['#bOutI','logout'],['#todI','clock'],['#dI1','donut'],['#dI2','chart'],['#dI3','wallet'],['#dI4','zap'],['#dGen','pdf'],['#tbBell','bell'],['#nav a[data-v=equipo]','approve'],['#nav a[data-v=aprobaciones]','clock'],['#nav a[data-v=planilla]','wallet'],['#nav a[data-v=expedientes]','team'],['#nav a[data-v=ajustes]','settings'],
- ['#toAdm','shield'],['#toEmp','back'],['#logout','logout'],['#sOut','logout'],['#apAll','check'],['#pdfAll','files'],['#pdfPl','pdf'],['#cp','table'],['#addE','plus'],['#sSave','save'],['#sHere','pin'],['#sReset','reset'],['#kCopy','copy'],['#kWa','chat'],['#gGo','login'],['#tUndo','reset']];
+ ['#toAdm','shield'],['#toEmp','back'],['#logout','logout'],['#sOut','logout'],['#apAll','check'],['#pdfAll','files'],['#pdfPl','pdf'],['#cp','table'],['#addE','plus'],['#sSave','save'],['#sHere','pin'],['#sReset','reset'],['#kCopy','copy'],['#kWa','chat'],['#gGo','login'],['#tUndo','reset'],['#bkDl','download'],['#bkUp','upload'],['#bkI','backup'],['#rsGo','reset']];
 function deco(){DECO.forEach(([q,n])=>document.querySelectorAll(q).forEach(el=>{if(!el.querySelector('svg.i'))el.insertAdjacentHTML('afterbegin',ic(n))}));
   ['#logout','#toEmp'].forEach(q=>{const b=document.querySelector(q);if(b){b.classList.add('icoOnly');b.title=b.textContent.trim();b.setAttribute('aria-label',b.title)}})}
 let indReady=false;
@@ -1232,7 +1265,7 @@ $('fvNo').onclick=()=>$('fvM').classList.remove('on');
 function rAj(){
   $('sName').value=S.biz.name;$('sLat').value=S.biz.lat;$('sLng').value=S.biz.lng;$('sRad').value=S.biz.rad;$('sDemo').value=S.demo;
   $('sCty').innerHTML=Object.entries(S.rules).map(([k,c])=>`<option value="${k}"${k===S.country?' selected':''}>${esc(CN(c))}</option>`).join('');
-  rRules();
+  rRules();bkLast();
 }
 function rRules(){const k=$('sCty').value||S.country,r=S.rules[k];
   $('rTitle').textContent=t('Reglas de {a}',{a:CN(r)});$('rTag').innerHTML=r.ver?`<span class="pill ok">${t('Verificado')}</span>`:`<span class="pill sup">${t('Supuesto, por verificar')}</span>`;
@@ -1307,6 +1340,38 @@ $('gf').onsubmit=async ev=>{ev.preventDefault();$('gGo').disabled=true;$('gErr')
 $('kCopy').onclick=async()=>{try{await navigator.clipboard.writeText(kioskUrl());toast(t('Enlace copiado'))}catch(e){}};
 $('logout').onclick=$('sOut').onclick=()=>ask(t('Cerrar sesión'),t('Se cerrará la sesión del panel de {a}. Para volver a entrar necesitas el código, el correo y la contraseña.',{a:CO?CO.company.name:''}),async()=>{
   if(dirty)await push();try{await API('/api/logout',{method:'POST'})}catch(e){}try{localStorage.removeItem(KEY);localStorage.removeItem('checkpin.co');sessionStorage.removeItem('asist.adm')}catch(e){}location.reload()});
+/* ---------- respaldo y restauración ---------- */
+function saveBlob(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
+function bkLast(){const v=localStorage.getItem('checkpin.bk.'+(CO&&CO.company.id));$('bkLast').textContent=v?t('Último respaldo en este equipo: {a}',{a:new Date(+v).toLocaleString(LOC(),{dateStyle:'medium',timeStyle:'short'})}):''}
+async function downloadBackup(){if(dirty)await push();const r=await API('/api/backup');if(r.status===401){showGate();throw new Error('auth')}if(!r.ok)throw new Error('dl');
+  const cd=r.headers.get('content-disposition')||'';const name=(cd.match(/filename="([^"]+)"/)||[])[1]||'checkpin-respaldo.json';saveBlob(await r.blob(),name);
+  try{localStorage.setItem('checkpin.bk.'+CO.company.id,String(Date.now()))}catch(e){}bkLast()}
+$('bkDl').onclick=async()=>{const b=$('bkDl');b.disabled=true;toast(t('Preparando respaldo…'));try{await downloadBackup();toast(t('Respaldo descargado'))}catch(e){if(e.message!=='auth')toast(t('No se pudo descargar el respaldo.'))}finally{b.disabled=false}};
+let RB=null;
+$('bkUp').onclick=()=>{$('bkFile').value='';$('bkFile').click()};
+$('bkFile').onchange=async()=>{const f=$('bkFile').files[0];if(!f)return;let b;
+  try{b=JSON.parse(await f.text())}catch(e){toast(t('No se pudo leer el archivo.'));return}
+  if(!b||b.app!=='CheckPin'||b.kind!=='company'||!b.company||!b.state){toast(t('El archivo no es un respaldo de empresa de CheckPin.'));return}
+  if(CO&&b.company.id!==CO.company.id){toast(t('Este respaldo es de otra empresa ({a}). Solo puedes restaurar respaldos de {b}.',{a:b.company.name,b:CO.company.name}));return}
+  RB=b;const d=b.state.data||{};
+  $('rsS').textContent=t('Respaldo de {a}',{a:b.company.name});
+  $('rsD').innerHTML=[[t('Fecha del respaldo'),new Date(b.created_at).toLocaleString(LOC(),{dateStyle:'long',timeStyle:'short'})],[t('Empleados'),(d.emps||[]).length],[t('Marcas'),(d.marks||[]).length],[t('Horas extra'),(d.ot||[]).length],[t('Formularios de empleados'),(b.forms||[]).length]]
+    .map(x=>`<dt>${esc(x[0])}</dt><dd><b>${esc(x[1])}</b></dd>`).join('');
+  $('rsP').value='';$('rsE').textContent='';$('rsM').classList.add('on');setTimeout(()=>$('rsP').focus(),60)};
+$('rsNo').onclick=()=>{RB=null;$('rsM').classList.remove('on')};
+$('rsF').onsubmit=async ev=>{ev.preventDefault();if(!RB)return;const pw=$('rsP').value;if(!pw){$('rsE').textContent=t('Escribe tu contraseña.');return}
+  const go=$('rsGo');go.disabled=true;$('rsE').textContent='';
+  try{const u=await API('/api/unlock',{method:'POST',body:JSON.stringify({password:pw})});
+    if(!u.ok){$('rsE').textContent=t('Contraseña incorrecta.');return}
+    $('rsE').textContent=t('Guardando una copia de los datos actuales…');await downloadBackup();
+    $('rsE').textContent=t('Restaurando…');clearTimeout(pushT);
+    const r=await API('/api/restore',{method:'POST',body:JSON.stringify({password:pw,backup:RB})});const d=await r.json().catch(()=>({}));
+    if(!r.ok){$('rsE').textContent=r.status===401?t('Contraseña incorrecta.'):t(d.error||'No se pudo restaurar.');return}
+    dirty=false;VER=d.version;BASE=clone(d.data||fresh());replaceS(d.data?clone(d.data):fresh());sel=null;cur=null;setSync('ok');
+    $('rsM').classList.remove('on');RB=null;refreshBadges();route();
+    toast(t('Respaldo restaurado: {a} empleados y {b} marcas',{a:d.summary.employees,b:d.summary.marks}))}
+  catch(e){$('rsE').textContent=e.message==='auth'?'':e.message==='dl'?t('No se pudo descargar el respaldo.'):t('Sin conexión. Conéctate a internet para restaurar.')}
+  finally{go.disabled=false}};
 boot();
 }
 </script>

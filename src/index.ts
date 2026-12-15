@@ -1,4 +1,5 @@
 import { cookie, getCookie, hashPassword, randomId, safeEqual, Session, sign, unsign, verifyPassword } from "./auth";
+import { AppBackup, backupFileName, checkAppBackup, checkCompanyBackup, CompanyBackup, exportApp, exportCompany, restoreCompany, summarize } from "./backup";
 
 export interface Env {
   DB: D1Database;
@@ -59,6 +60,20 @@ async function body<T = Record<string, unknown>>(req: Request): Promise<T> {
   } catch {
     return {} as T;
   }
+}
+
+const MAX_BACKUP_BYTES = 90_000_000; // límite de cuerpo de una petición a Workers: 100 MB
+
+/** Entrega un respaldo como archivo .json para descargar. */
+const download = (data: unknown, name: string) =>
+  new Response(JSON.stringify(data), {
+    headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "content-disposition": `attachment; filename="${name}"` },
+  });
+
+async function readBackup(req: Request): Promise<Record<string, unknown> | Response> {
+  const text = await req.text();
+  if (text.length > MAX_BACKUP_BYTES) return err(413, "El archivo es demasiado grande.");
+  try { const b = JSON.parse(text); return b && typeof b === "object" ? b : err(400, "Archivo inválido."); } catch { return err(400, "El archivo no es un respaldo válido (JSON dañado)."); }
 }
 
 const str = (v: unknown, max = 200) => (typeof v === "string" ? v.trim().slice(0, max) : "");
@@ -205,6 +220,49 @@ async function ownerApi(req: Request, env: Env, path: string, owner: { email: st
     return json({ id, name, code, country, admin_email: adminEmail, kiosk_token: kiosk, contact_phone: phone, password: generated ? password : null }, 201);
   }
 
+  if (path === "/api/owner/backup" && req.method === "GET") {
+    const id = new URL(req.url).searchParams.get("company");
+    if (id) {
+      const b = await exportCompany(env.DB, id, true);
+      if (!b) return err(404, "Empresa no encontrada.");
+      await audit(env, owner.email, "backup.company", id);
+      return download(b, backupFileName(`checkpin-${b.company.code || "empresa"}`));
+    }
+    const all = await exportApp(env.DB);
+    await audit(env, owner.email, "backup.app", null, { companies: all.companies.length });
+    return download(all, backupFileName("checkpin-app-completa"));
+  }
+
+  if (path === "/api/owner/restore" && req.method === "POST") {
+    const b = await readBackup(req);
+    if (b instanceof Response) return b;
+    // { backup, only?: id de una empresa dentro de un respaldo completo }
+    const backup = (b.backup ?? b) as Record<string, unknown>;
+    const only = typeof b.only === "string" ? b.only : "";
+    let list: CompanyBackup[];
+    if (backup.kind === "app") {
+      const e = checkAppBackup(backup); if (e) return err(400, e);
+      list = (backup as unknown as AppBackup).companies.filter((c) => !only || c.company.id === only);
+      if (!list.length) return err(404, "Esa empresa no está en el respaldo.");
+    } else {
+      const e = checkCompanyBackup(backup); if (e) return err(400, e);
+      list = [backup as unknown as CompanyBackup];
+    }
+    await pinTable(env);
+    const results: { id: string; name: string; ok: boolean; error?: string }[] = [];
+    for (const c of list) {
+      try {
+        await restoreCompany(env.DB, c, true);
+        results.push({ id: c.company.id, name: c.company.name, ok: true });
+      } catch (x) {
+        results.push({ id: c.company.id, name: c.company.name, ok: false, error: x instanceof Error ? x.message : String(x) });
+      }
+    }
+    await audit(env, owner.email, backup.kind === "app" ? "restore.app" : "restore.company", list.length === 1 ? list[0].company.id : null,
+      { from: backup.created_at, results: results.map((r) => ({ id: r.id, ok: r.ok })) });
+    return json({ ok: results.every((r) => r.ok), results, summary: list.map(summarize) });
+  }
+
   const m = path.match(/^\/api\/owner\/companies\/([\w-]+)(\/reset-password)?$/);
   if (m) {
     const id = m[1];
@@ -282,6 +340,31 @@ async function companyApi(req: Request, env: Env, path: string, ctx: CompanyCtx)
     const row = await env.DB.prepare("SELECT password_hash FROM company_users WHERE id = ?").bind(ctx.user.id).first<{ password_hash: string }>();
     const ok = !!row && (await verifyPassword(String(password || ""), row.password_hash));
     return ok ? json({ ok: true }) : err(401, "Contraseña incorrecta.");
+  }
+
+  if (path === "/api/backup" && req.method === "GET") {
+    const b = await exportCompany(env.DB, ctx.company.id, false);
+    if (!b) return err(404, "Empresa no encontrada.");
+    await audit(env, ctx.user.email, "backup.company", ctx.company.id);
+    return download(b, backupFileName(`checkpin-${ctx.company.code || "empresa"}`));
+  }
+
+  if (path === "/api/restore" && req.method === "POST") {
+    const b = await readBackup(req);
+    if (b instanceof Response) return b;
+    // Restaurar reemplaza todo: se pide otra vez la contraseña del administrador.
+    const row = await env.DB.prepare("SELECT password_hash FROM company_users WHERE id = ?").bind(ctx.user.id).first<{ password_hash: string }>();
+    if (!row || !(await verifyPassword(str(b.password, 100), row.password_hash))) return err(401, "Contraseña incorrecta.");
+    const backup = b.backup as Record<string, unknown>;
+    const e = checkCompanyBackup(backup); if (e) return err(400, e);
+    const cb = backup as unknown as CompanyBackup;
+    // Cada empresa solo puede restaurar sus propios respaldos (así no toca a otras).
+    if (cb.company.id !== ctx.company.id) return err(403, "Este respaldo es de otra empresa.", { other: cb.company.name });
+    await pinTable(env);
+    await restoreCompany(env.DB, cb, false);
+    await audit(env, ctx.user.email, "restore.company", ctx.company.id, { from: cb.created_at });
+    const st = await env.DB.prepare("SELECT data, version FROM company_state WHERE company_id = ?").bind(ctx.company.id).first<{ data: string; version: number }>();
+    return json({ ok: true, summary: summarize(cb), data: st ? JSON.parse(st.data) : null, version: st?.version || 0 });
   }
 
   if (path === "/api/state" && req.method === "GET") {
