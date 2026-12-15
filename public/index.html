@@ -306,7 +306,7 @@ body.admin .tabs a.on{color:#fff}
 @media(max-width:700px){body.admin .tabs a[data-s]{font-size:0;gap:3px}body.admin .tabs a[data-s]::after{content:attr(data-s);font-size:10.5px}}
 @media(max-width:600px){#dPl .av{display:none}#dPl .c0 .mut{max-width:150px;overflow:hidden;text-overflow:ellipsis}#dPl th:nth-child(2),#dPl td:nth-child(2),#dPl th:nth-child(3),#dPl td:nth-child(3){display:none}#dPl th,#dPl td{padding:10px}.st5{grid-template-columns:1fr 1fr}.st5>:last-child{grid-column:1/-1}.ds{gap:10px;padding:14px}.sic{width:40px;height:40px;border-radius:12px}.donut{grid-template-columns:140px 1fr;gap:16px}.dn{width:140px;height:140px}.dnc{width:140px}.dnc b{font-size:28px}.bars{height:180px;gap:6px}.bv{font-size:10.5px}.quick{grid-template-columns:1fr 1fr}}
 /* empleado */
-.ecol{display:grid;gap:18px;align-content:start}
+.ecol{display:grid;gap:18px;align-content:start}.whoc{grid-column:1/-1}
 .hero{position:relative;overflow:hidden;text-align:center;padding:0 20px 22px}
 .waves{position:absolute;left:0;top:0;width:100%;height:128px;pointer-events:none}
 .hbrand{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;padding-top:18px;text-align:left;line-height:1.15}
@@ -367,6 +367,14 @@ body.admin .tabs a.on{color:#fff}
 
 <section id="v-marcar">
   <div class="grid">
+      <div class="glass pad whoc">
+        <h2 class="h2i">¿Quién eres?</h2>
+        <div class="emps" id="emps" role="listbox" aria-label="Empleados"></div>
+        <div class="pinrow">
+          <input id="pin" class="pin" type="password" inputmode="numeric" maxlength="4" placeholder="PIN" aria-label="PIN del empleado" autocomplete="off">
+          <span class="mut small" id="pinHint">Elige tu nombre y escribe tu PIN de 4 dígitos.</span>
+        </div>
+      </div>
     <div class="ecol">
       <div class="glass hero">
         <svg class="waves" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0h400v70c-60 30-110-20-200 5S60 110 0 80z" fill="rgba(59,130,246,.55)"/><path d="M0 0h400v50c-70 35-120-15-210 10S50 95 0 62z" fill="rgba(37,99,235,.55)"/></svg>
@@ -375,14 +383,6 @@ body.admin .tabs a.on{color:#fff}
         <h1 class="hello" id="hello">Hola</h1>
         <p class="mut" id="heroRole">Elige tu nombre para marcar</p>
         <div class="datepill"><span id="calI"></span><span id="today"></span></div>
-      </div>
-      <div class="glass pad">
-        <h2 class="h2i">¿Quién eres?</h2>
-        <div class="emps" id="emps" role="listbox" aria-label="Empleados"></div>
-        <div class="pinrow">
-          <input id="pin" class="pin" type="password" inputmode="numeric" maxlength="4" placeholder="PIN" aria-label="PIN del empleado" autocomplete="off">
-          <span class="mut small" id="pinHint">Elige tu nombre y escribe tu PIN de 4 dígitos.</span>
-        </div>
       </div>
       <div class="clockcard" id="punchCard">
         <div class="clock" id="clk">--:--</div>
