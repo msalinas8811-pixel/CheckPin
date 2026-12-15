@@ -397,7 +397,7 @@ function kioskView(S: State) {
   return {
     country: S.country, demo: S.demo, biz: S.biz,
     rules: { [S.country]: S.rules[S.country] },
-    emps: S.emps.map((e) => ({ id: e.id, name: e.name, color: e.color })),
+    emps: S.emps.map((e) => ({ id: e.id, name: e.name, color: e.color, role: e.role })),
     marks, ot: S.ot.filter((o) => ids.has(o.mark)).map((o) => ({ id: o.id, emp: o.emp, mark: o.mark, date: o.date, h: o.h, st: o.st })),
     adj: {},
   };
