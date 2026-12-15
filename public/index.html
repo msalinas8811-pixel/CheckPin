@@ -804,7 +804,6 @@ adj:'<path d="M12 20h9"/><path d="M16.38 3.62a1 1 0 0 1 3 3L7.37 18.64a2 2 0 0 1
 const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICO[n]||''}</svg>`;
 const DECO=[['#pinEye','eye'],['#nav a[data-v=panel]','home'],['#calI','cal'],['#bInI','login'],['#bOutI','logout'],['#todI','clock'],['#dI1','donut'],['#dI2','chart'],['#dI3','wallet'],['#dI4','zap'],['#dGen','pdf'],['#tbBell','bell'],['#nav a[data-v=equipo]','approve'],['#nav a[data-v=aprobaciones]','clock'],['#nav a[data-v=planilla]','wallet'],['#nav a[data-v=expedientes]','team'],['#nav a[data-v=ajustes]','settings'],
  ['#toAdm','shield'],['#toEmp','back'],['#logout','logout'],['#sOut','logout'],['#apAll','check'],['#pdfAll','files'],['#pdfPl','pdf'],['#cp','table'],['#addE','plus'],['#sSave','save'],['#sHere','pin'],['#sReset','reset'],['#kCopy','copy'],['#kWa','chat'],['#gGo','login'],['#tUndo','reset']];
-ICO.search='<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>';DECO.push(['#kqI','search']);
 function deco(){DECO.forEach(([q,n])=>document.querySelectorAll(q).forEach(el=>{if(!el.querySelector('svg.i'))el.insertAdjacentHTML('afterbegin',ic(n))}));
   ['#logout','#toEmp'].forEach(q=>{const b=document.querySelector(q);if(b){b.classList.add('icoOnly');b.title=b.textContent.trim();b.setAttribute('aria-label',b.title)}})}
 let indReady=false;
@@ -852,6 +851,7 @@ $('toEmp').onclick=()=>{setAdm(false);if(location.hash==='#marcar')route();else 
 /* ---------- marcar ---------- */
 function openMark(id){return S.marks.find(m=>m.emp===id&&!m.out)}
 function tick(){const d=new Date();$('clk').textContent=d.toLocaleTimeString(LOC(),{hour:'2-digit',minute:'2-digit',second:'2-digit'});if(sel&&$('v-marcar').classList.contains('on')&&openMark(sel))rToday();$('today').textContent=d.toLocaleDateString(LOC(),{weekday:'long',day:'numeric',month:'long',year:'numeric'})}
+ICO.search='<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>';$('kqI').innerHTML=ic('search');
 const fold=x=>String(x||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 let kL='',kHl=-1;
 function kList(){const q=fold($('kq').value.trim());
