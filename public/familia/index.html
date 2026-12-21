@@ -127,6 +127,20 @@ h2 em{font-weight:400}
 #house{opacity:0;transform:translateY(10px);transition:opacity .9s var(--ease-out),transform .9s var(--ease-out)}
 #house.show{opacity:1;transform:none}
 
+
+/* Final: las cinco estrellas se funden en una, con Cristo al fondo */
+.finale{position:relative;width:min(340px,86%);aspect-ratio:1/1;margin:0 auto}
+.finale>svg.back{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.finale .christ{opacity:.2!important}
+.fs{position:absolute;left:50%;top:56%;width:0;height:0}
+.fs .st{position:absolute;left:calc(var(--s)/-2);top:calc(var(--s)/-2);width:var(--s);height:var(--s);overflow:visible}
+.fs .st path{fill:url(#starfill);stroke:#fff3c9;stroke-width:1.5}
+.fs small{position:absolute;left:-50px;width:100px;top:calc(var(--s)/2 + 2px);text-align:center;font-family:var(--display);font-weight:600;font-size:14px;color:var(--gold);white-space:nowrap}
+.one{position:absolute;left:50%;top:56%;width:0;height:0;opacity:0}
+.one .st{position:absolute;left:-55px;top:-55px;width:110px;height:110px;overflow:visible;filter:drop-shadow(0 0 22px #ffe7a3) drop-shadow(0 0 60px #e0b65c)}
+.one .st path{fill:url(#starfill);stroke:#fffdf0;stroke-width:1}
+.one p{position:absolute;left:-150px;width:300px;top:62px;margin:0;text-align:center;font-family:var(--display);font-style:italic;font-size:clamp(19px,5vw,23px);color:#fff3c9}
+
 /* Escena 4: carta en papel */
 .letter{margin:26px auto 0;text-align:left;max-width:34em;background:var(--paper);color:var(--paper-ink);border-radius:6px;padding:34px clamp(20px,6vw,42px) 30px;box-shadow:0 26px 60px #0009;position:relative;font-size:17.5px;line-height:1.72}
 .letter::before{content:"";position:absolute;inset:8px;border:1px solid #a87b2a55;border-radius:3px;pointer-events:none}
@@ -142,7 +156,7 @@ h2 em{font-weight:400}
 .prayer li{margin:0 0 12px}
 
 /* Escena 6: Año Nuevo */
-.year{font-family:var(--display);font-weight:600;font-size:clamp(96px,30vw,190px);line-height:.85;margin:10px 0 0;letter-spacing:-.03em;animation:foil 5s linear infinite}
+.year{font-family:var(--display);font-weight:600;font-size:clamp(72px,22vw,150px);line-height:.85;margin:4px 0 0;letter-spacing:-.03em;animation:foil 5s linear infinite}
 .btns{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:34px}
 .btn{border-radius:999px;padding:12px 22px;border:1px solid #e0b65c88;background:#e0b65c1a;font-weight:700;transition:background-color .2s ease,transform .16s var(--ease-out)}
 .btn:active{transform:scale(.97)}
@@ -313,6 +327,10 @@ h2 em{font-weight:400}
 
   <section class="scene" data-name="Año Nuevo" aria-label="Feliz Año Nuevo 2027" id="nyScene">
     <div class="inner">
+      <div class="finale" id="finale" aria-label="Las cinco estrellas de la familia se unen en una sola, con Cristo al fondo" role="img">
+        <svg class="back" viewBox="0 0 400 408" aria-hidden="true" id="finaleBack"></svg>
+        <div class="one" id="one"><p>Una sola familia en Cristo</p></div>
+      </div>
       <h2 data-i style="--d:0">¡Feliz Año Nuevo!</h2>
       <div class="year foil" data-i style="--d:2" aria-hidden="true">2027</div>
       <p class="lead" data-i style="--d:4">Que Dios siga siendo el centro de nuestro hogar</p>
@@ -397,7 +415,7 @@ function go(i){
   $('next').classList.toggle('ready',i===2?lit===5:i!==3||done);
   scenes[i].scrollTop=0;cur=i;
   if(scenes[i].id==='letterScene')setTimeout(escribir,700);
-  if(scenes[i].id==='nyScene')setTimeout(burst,700);
+  if(scenes[i].id==='nyScene')fuse();
 }
 $('prev').onclick=()=>go(cur-1);$('next').onclick=()=>go(cur+1);
 addEventListener('keydown',e=>{if(!$('story').classList.contains('on'))return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
@@ -431,6 +449,26 @@ stars.forEach((c,i)=>c.onclick=()=>{
   const r=c.querySelector('.st').getBoundingClientRect();sparkle(r.left+r.width/2,r.top+r.height/2,22);
   if(lit===5){$('sky').classList.add('all');setTimeout(()=>{$('house').classList.add('show');burst();$('next').classList.add('ready')},900)}
 });
+
+
+/* ---------- Final: las cinco estrellas se funden en una ---------- */
+$('finaleBack').appendChild(document.querySelector('.christ').cloneNode(true));
+$('one').insertAdjacentHTML('afterbegin',STAR.replace('<circle class="glow" r="30" fill="url(#sglow)"/>',''));
+const FIN=[['Papá',-34,-20,40],['Mamá',34,-20,40],['Miguel',-40,14,32],['Nicolás',0,30,30],['Lucas',40,14,26]];
+const finStars=FIN.map(([n,x,y,sz])=>{const d=document.createElement('div');d.className='fs';d.style.setProperty('--s',sz+'px');d.innerHTML=STAR.replace('<circle class="glow" r="30" fill="url(#sglow)"/>','')+'<small>'+n+'</small>';$('finale').insertBefore(d,$('one'));d._x=x;d._y=y;return d});
+let fuseAnims=[];
+function fuse(){
+  fuseAnims.forEach(a=>a.cancel());fuseAnims=[];
+  const w=$('finale').clientWidth/100;
+  finStars.forEach((d,k)=>{const from=`translate(${d._x*w}px,${d._y*w}px)`;
+    if(reduce){d.style.opacity=0;return}
+    fuseAnims.push(d.animate([{transform:from+' scale(.9)',opacity:0},{transform:from+' scale(1)',opacity:1,offset:.25},{transform:from+' scale(1)',opacity:1,offset:.6},{transform:'translate(0,0) scale(.5)',opacity:0}],
+      {duration:4200,delay:900+k*120,easing:'cubic-bezier(0.77,0,0.175,1)',fill:'both'}));
+    fuseAnims.push(d.querySelector('small').animate([{opacity:1},{opacity:1,offset:.55},{opacity:0,offset:.72}],{duration:4200,delay:900+k*120,fill:'both'}))});
+  const t=reduce?0:4900;
+  fuseAnims.push($('one').animate([{opacity:0,transform:'scale(.6)'},{opacity:1,transform:'scale(1.12)',offset:.6},{opacity:1,transform:'scale(1)'}],{duration:reduce?300:1100,delay:t,easing:'cubic-bezier(0.23,1,0.32,1)',fill:'both'}));
+  setTimeout(()=>{if(cur!==scenes.length-1)return;const r=$('one').getBoundingClientRect();sparkle(r.left,r.top,70,['#fff3c9','#e0b65c','#fff']);chime(4);setTimeout(burst,500)},t+400);
+}
 
 /* ---------- Carta que se escribe sola ---------- */
 const text=$('text');let typing=false,done=false,timer;
