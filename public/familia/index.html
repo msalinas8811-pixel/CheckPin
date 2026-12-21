@@ -98,28 +98,31 @@ h2 em{font-weight:400}
 .photo figcaption{font-family:var(--display);font-style:italic;font-size:clamp(19px,4.8vw,24px);line-height:1.3;color:var(--paper-ink);padding:12px 6px 16px}
 .tape{position:absolute;top:-14px;left:50%;width:110px;height:28px;margin-left:-55px;background:#e0b65cb3;transform:rotate(3deg);box-shadow:0 2px 6px #0003}
 
-/* Escena 3: velas */
-.candles{position:relative;display:flex;justify-content:center;align-items:flex-end;gap:clamp(2px,1.5vw,12px);margin:34px auto 0;max-width:460px}
-.candles::after{content:"";position:absolute;left:4%;right:4%;bottom:52px;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,#e0b65c66,transparent)}
-.candle{position:relative;border:0;background:none;padding:0;flex:0 0 auto;width:min(17.5vw,84px);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;transition:transform .16s var(--ease-out)}
-.candle:active{transform:scale(.97)}
-.candle svg{display:block;width:100%;height:auto;overflow:visible}
-.candle .body{transition:filter .6s ease}
-.candle:not(.lit) .body{filter:saturate(.35) brightness(.75)}
-.candle .aura{opacity:0;transition:opacity .8s ease}
-.candle.lit .aura{opacity:1}
-.candle .flame{opacity:0;transform:scale(.4);transform-box:fill-box;transform-origin:50% 100%;transition:opacity .3s var(--ease-out),transform .6s cubic-bezier(.34,1.56,.64,1)}
-.candle.lit .flame{opacity:1;transform:scale(1);animation:flicker 1.3s ease-in-out .6s infinite alternate}
-.candle .heart{opacity:0;transform:translateY(6px) scale(.9);transform-box:fill-box;transform-origin:50% 100%;transition:opacity .5s var(--ease-out) .2s,transform .7s var(--ease-out) .2s}
-.candle.lit .heart{opacity:1;transform:none}
-.candle .who{display:block;margin-top:8px;font-family:var(--display);font-weight:600;font-size:clamp(15px,4vw,18px);line-height:1.1;color:var(--soft);white-space:nowrap;transition:color .4s ease}
-.candle .age{display:block;font-size:12.5px;color:#b9cfc4aa;line-height:1.3;margin-top:2px;white-space:nowrap}
+/* Escena 3: la familia como estrellas, bajo los brazos de Cristo */
+.sky{position:relative;width:min(440px,100%);aspect-ratio:1/1.02;margin:22px auto 0}
+.sky>svg.back{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.christ{opacity:0;filter:blur(.6px);transition:opacity 2.4s ease .4s}
+.scene.active .christ{opacity:.16}
+.sky.all .christ{opacity:.26;transition-duration:1.6s}
+.christ .rays{transform-origin:200px 88px;animation:spin 90s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.link{stroke:#e0b65c;stroke-width:1.4;stroke-linecap:round;stroke-dasharray:var(--len);stroke-dashoffset:var(--len);opacity:.75;transition:stroke-dashoffset 1.1s var(--ease-out)}
+.link.on{stroke-dashoffset:0}
+.candle{position:absolute;transform:translate(-50%,-50%);border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;transition:transform .16s var(--ease-out)}
+.candle:active{transform:translate(-50%,-50%) scale(.95)}
+.candle .st{display:block;width:var(--s);height:var(--s);overflow:visible}
+.candle .st path{fill:#e0b65c22;stroke:#e0b65c99;stroke-width:1.5;transition:fill .5s ease,stroke .5s ease}
+.candle .st .glow{opacity:0;transition:opacity .8s ease}
+.candle:not(.lit) .st{animation:twinkle 2.6s ease-in-out infinite}
+.candle:nth-child(2n):not(.lit) .st{animation-delay:-1.3s}
+@keyframes twinkle{50%{opacity:.55;transform:scale(.94)}}
+.candle.lit .st{animation:pop .7s cubic-bezier(.34,1.56,.64,1)}
+@keyframes pop{0%{transform:scale(.85)}100%{transform:scale(1)}}
+.candle.lit .st path{fill:url(#starfill);stroke:#fff3c9}
+.candle.lit .st .glow{opacity:1}
+.candle .who{display:block;margin-top:4px;font-family:var(--display);font-weight:600;font-size:clamp(15px,4vw,18px);line-height:1.1;color:var(--soft);white-space:nowrap;transition:color .4s ease;text-shadow:0 1px 8px #0c2b22}
+.candle .age{display:block;font-size:12.5px;color:#b9cfc4aa;line-height:1.3;white-space:nowrap}
 .candle.lit .who{color:var(--gold)}
-.candle.lit svg{animation:sway 3.4s ease-in-out infinite;transform-origin:50% 100%}
-.candle:nth-child(2n).lit svg{animation-delay:-1.7s}
-@keyframes sway{50%{transform:rotate(1.5deg) translateY(-2px)}}
-@media (hover:hover) and (pointer:fine){.candle:not(.lit):hover .body{filter:saturate(.7) brightness(.9)}}
-@keyframes flicker{0%{transform:scale(1) rotate(-2deg)}50%{transform:scale(.94,1.06) rotate(2deg)}100%{transform:scale(1.04,.96) rotate(-1deg)}}
 .count{font-size:15px;color:var(--soft);margin:18px 0 0}
 #house{opacity:0;transform:translateY(10px);transition:opacity .9s var(--ease-out),transform .9s var(--ease-out)}
 #house.show{opacity:1;transform:none}
@@ -252,16 +255,32 @@ h2 em{font-weight:400}
     </div>
   </section>
 
-  <section class="scene" data-name="Cinco luces" aria-label="Cinco luces">
+  <section class="scene" data-name="Nuestro cielo" aria-label="Cinco estrellas">
     <div class="inner">
-      <h2 data-i style="--d:0">Cinco luces,<br><em>una sola casa</em></h2>
-      <p class="lead" data-i style="--d:1">Toca a cada uno para encender su vela</p>
-      <div class="candles" data-i style="--d:2">
-        <button class="candle" data-p="papa" aria-label="Encender la vela de papá"><span class="who">Papá</span><span class="age">esposo</span></button>
-        <button class="candle" data-p="mama" aria-label="Encender la vela de mamá"><span class="who">Mamá</span><span class="age">esposa</span></button>
-        <button class="candle" data-p="miguel" aria-label="Encender la vela de Miguel, 14 años"><span class="who">Miguel</span><span class="age">14 años</span></button>
-        <button class="candle" data-p="nicolas" aria-label="Encender la vela de Nicolás, 13 años"><span class="who">Nicolás</span><span class="age">13 años</span></button>
-        <button class="candle" data-p="lucas" aria-label="Encender la vela de Lucas, 9 años"><span class="who">Lucas</span><span class="age">9 años</span></button>
+      <h2 data-i style="--d:0">Cinco estrellas,<br><em>un mismo cielo</em></h2>
+      <p class="lead" data-i style="--d:1">Toca cada estrella para encenderla</p>
+      <div class="sky" id="sky" data-i style="--d:2">
+        <svg class="back" viewBox="0 0 400 408" aria-hidden="true">
+          <defs>
+            <radialGradient id="halo2"><stop offset="0" stop-color="#fff3c9" stop-opacity=".9"/><stop offset=".5" stop-color="#e0b65c" stop-opacity=".35"/><stop offset="1" stop-color="#e0b65c" stop-opacity="0"/></radialGradient>
+            <linearGradient id="robe" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c9"/><stop offset=".55" stop-color="#e0b65c" stop-opacity=".7"/><stop offset="1" stop-color="#e0b65c" stop-opacity="0"/></linearGradient>
+            <radialGradient id="starfill"><stop offset="0" stop-color="#fffdf0"/><stop offset=".55" stop-color="#ffe7a3"/><stop offset="1" stop-color="#e0b65c"/></radialGradient>
+            <radialGradient id="sglow"><stop offset="0" stop-color="#ffe7a3" stop-opacity=".7"/><stop offset="1" stop-color="#ffe7a3" stop-opacity="0"/></radialGradient>
+          </defs>
+          <!-- Cristo con los brazos abiertos, como el Divino Salvador del Mundo: de fondo, sin resaltar -->
+          <g class="christ">
+            <g class="rays" fill="#fff3c9" opacity=".35"><path d="M199 88 L196 -70 L204 -70 L201 88z" transform="rotate(0.0 200 88)"/><path d="M199 88 L196 -70 L204 -70 L201 88z" transform="rotate(22.5 200 88)"/><path d="M199 88 L196 -70 L204 -70 L201 88z" transform="rotate(45.0 200 88)"/><path d="M199 88 L196 -70 L204 -70 L201 88z" transform="rotate(67.5 200 88)"/><path d="M199 88 L196 -70 L204 -70 L201 88z" transform="rotate(90.0 200 88)"/><path d="M199 88 L196 -70 L204 -70 L201 88z" transform="rotate(112.5 200 88)"/><path d="M199 88 L196 -70 L204 -70 L201 88z" transform="rotate(135.0 200 88)"/><path d="M199 88 L196 -70 L204 -70 L201 88z" transform="rotate(157.5 200 88)"/><path d="M199 88 L196 -70 L204 -70 L201 88z" transform="rotate(180.0 200 88)"/><path d="M199 88 L196 -70 L204 -70 L201 88z" transform="rotate(202.5 200 88)"/><path d="M199 88 L196 -70 L204 -70 L201 88z" transform="rotate(225.0 200 88)"/><path d="M199 88 L196 -70 L204 -70 L201 88z" transform="rotate(247.5 200 88)"/><path d="M199 88 L196 -70 L204 -70 L201 88z" transform="rotate(270.0 200 88)"/><path d="M199 88 L196 -70 L204 -70 L201 88z" transform="rotate(292.5 200 88)"/><path d="M199 88 L196 -70 L204 -70 L201 88z" transform="rotate(315.0 200 88)"/><path d="M199 88 L196 -70 L204 -70 L201 88z" transform="rotate(337.5 200 88)"/></g>
+            <circle cx="200" cy="88" r="58" fill="url(#halo2)"/>
+            <circle cx="200" cy="86" r="17" fill="#fff3c9"/>
+            <path fill="url(#robe)" d="M188 103 Q200 99 212 103 Q226 108 234 118 Q272 112 312 92 Q324 86 330 92 Q332 100 322 106 Q282 136 246 150 Q258 260 270 400 H130 Q142 260 154 150 Q118 136 78 106 Q68 100 70 92 Q76 86 88 92 Q128 112 166 118 Q174 108 188 103z"/>
+          </g>
+          <g id="links"></g>
+        </svg>
+        <button class="candle" data-p="papa" style="left:24%;top:44%;--s:52px" aria-label="Encender la estrella de papá"><span class="who">Papá</span><span class="age">esposo</span></button>
+        <button class="candle" data-p="mama" style="left:76%;top:44%;--s:52px" aria-label="Encender la estrella de mamá"><span class="who">Mamá</span><span class="age">esposa</span></button>
+        <button class="candle" data-p="miguel" style="left:20%;top:76%;--s:42px" aria-label="Encender la estrella de Miguel, 14 años"><span class="who">Miguel</span><span class="age">14 años</span></button>
+        <button class="candle" data-p="nicolas" style="left:50%;top:86%;--s:40px" aria-label="Encender la estrella de Nicolás, 13 años"><span class="who">Nicolás</span><span class="age">13 años</span></button>
+        <button class="candle" data-p="lucas" style="left:80%;top:76%;--s:34px" aria-label="Encender la estrella de Lucas, 9 años"><span class="who">Lucas</span><span class="age">9 años</span></button>
       </div>
       <p class="count" id="count" data-i style="--d:3">0 de 5 encendidas</p>
       <div id="house"><p class="verse">“Pero yo y mi casa serviremos a Jehová.”<span class="ref">Josué 24:15</span></p></div>
@@ -396,50 +415,22 @@ $('open').onclick=()=>{if(opened)return;opened=true;startAudio();
   setTimeout(()=>{$('cover').classList.add('leave');$('story').classList.add('on');go(0)},reduce?300:1700);
   setTimeout(()=>{$('cover').hidden=true},reduce?900:2400)};
 
-/* ---------- La familia: cada uno con su vela ---------- */
-const PEOPLE={
-  papa:{h:200,shirt:'#2b3440',pants:'#55604a',hair:'#2a1c14',skin:'#d9a77f'},
-  mama:{h:182,shirt:'#6b3f5e',pants:'#efe7da',hair:'#3a2418',skin:'#e2b48e',long:1},
-  miguel:{h:176,shirt:'#1f2a36',pants:'#5e7ea6',hair:'#1c140f',skin:'#d6a27a'},
-  nicolas:{h:168,shirt:'#2c3e57',pants:'#7c8da3',hair:'#1c140f',skin:'#d9a77f'},
-  lucas:{h:140,shirt:'#2f62b5',pants:'#8fb2d9',hair:'#2a1c14',skin:'#e0b08a'}
-};
-function figura(o){const W=70,H=o.h+40,top=40,hr=o.h*.075,cy=top+hr+2,neck=cy+hr+2,hip=neck+(H-neck)*.46,cx=35,sh=o.h*.1;
-  const hair=o.long?`<path d="M${cx-hr-1} ${cy} a${hr+1} ${hr+1} 0 0 1 ${2*hr+2} 0 v${hr*1.9} q-4 4 -6 0 v-${hr*1.2} h-${2*hr-10} v${hr*1.2} q-2 4 -6 0z" fill="${o.hair}"/>`
-                   :`<path d="M${cx-hr} ${cy-1} a${hr} ${hr} 0 0 1 ${2*hr} 0 q-${hr} -${hr*.5} -${2*hr} 0z" fill="${o.hair}"/>`;
-  const cap=`<path d="M${cx-hr} ${cy-1} a${hr} ${hr} 0 0 1 ${2*hr} 0 q-${hr} -${hr*.4} -${2*hr} 0z" fill="${o.hair}"/>`;
-  const beard=o.beard?`<path d="M${cx-hr*.8} ${cy+2} q${hr*.8} ${hr*1.3} ${hr*1.6} 0 q-${hr*.8} ${hr*.6} -${hr*1.6} 0z" fill="${o.hair}" opacity=".75"/>`:'';
-  const legs=o.long?`<path d="M${cx-sh+2} ${hip-2} L${cx-sh-2} ${H} H${cx+sh+2} L${cx+sh-2} ${hip-2}z" fill="${o.pants}"/>`
-                   :`<rect x="${cx-sh+1}" y="${hip-2}" width="${sh-2}" height="${H-hip+2}" rx="4" fill="${o.pants}"/><rect x="${cx+1}" y="${hip-2}" width="${sh-2}" height="${H-hip+2}" rx="4" fill="${o.pants}"/>`;
-  const cTop=neck+(hip-neck)*.4,cH=o.h*.1;
-  return `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">
-    <circle class="aura" cx="${cx}" cy="${cTop}" r="44" fill="url(#aura)"/>
-    <path class="heart" d="M${cx} ${top-20} c-3 -5 -11 -5 -11 1 c0 5 7 8 11 12 c4 -4 11 -7 11 -12 c0 -6 -8 -6 -11 -1z" fill="#e85a6c"/>
-    <g class="body">
-      ${legs}
-      <path d="M${cx-sh-3} ${hip} V${neck+8} q0 -7 8 -7 h${2*sh-10} q8 0 8 7 V${hip}z" fill="${o.shirt}"/>
-      <rect x="${cx-3}" y="${cy+hr-2}" width="6" height="6" fill="${o.skin}"/>
-      ${o.long?hair:''}<circle cx="${cx}" cy="${cy}" r="${hr}" fill="${o.skin}"/>${o.long?cap:hair}
-      <path d="M${cx-sh-1} ${neck+8} q-2 ${(hip-neck)*.4} ${sh-3} ${cTop-neck+cH*.6-8}" stroke="${o.shirt}" stroke-width="6" stroke-linecap="round" fill="none"/>
-      <path d="M${cx+sh+1} ${neck+8} q2 ${(hip-neck)*.4} -${sh-3} ${cTop-neck+cH*.6-8}" stroke="${o.shirt}" stroke-width="6" stroke-linecap="round" fill="none"/>
-    </g>
-    <rect x="${cx-3.5}" y="${cTop}" width="7" height="${cH}" rx="1.5" fill="#f7efe0"/><rect x="${cx-.6}" y="${cTop-4}" width="1.2" height="4" fill="#2a2016"/>
-    <circle cx="${cx-4}" cy="${cTop+cH*.6}" r="3.2" fill="${o.skin}"/><circle cx="${cx+4}" cy="${cTop+cH*.6}" r="3.2" fill="${o.skin}"/>
-    <path class="flame" d="M${cx} ${cTop-18} q6 8 4 12 q-1 3 -4 3 q-3 0 -4 -3 q-2 -4 4 -12z" fill="url(#fl)"/>
-  </svg>`}
-const defs=`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-  <radialGradient id="aura"><stop offset="0" stop-color="#ffcf7a" stop-opacity=".55"/><stop offset="1" stop-color="#ffcf7a" stop-opacity="0"/></radialGradient>
-  <linearGradient id="fl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffad4a"/><stop offset=".6" stop-color="#ffe08a"/><stop offset="1" stop-color="#fff"/></linearGradient></defs></svg>`;
-document.body.insertAdjacentHTML('beforeend',defs);
-document.querySelectorAll('.candle').forEach(b=>{const o=PEOPLE[b.dataset.p];b.insertAdjacentHTML('afterbegin',figura(o))});
-
-/* ---------- Velas ---------- */
+/* ---------- La familia: cinco estrellas ---------- */
+const STAR='<svg class="st" viewBox="-30 -30 60 60" aria-hidden="true"><circle class="glow" r="30" fill="url(#sglow)"/><path d="M0-24 6.6-8.2 23.6-7.6 10.4 3.4 14.8 20 0 10.6-14.8 20-10.4 3.4-23.6-7.6-6.6-8.2z" stroke-linejoin="round"/></svg>';
+const stars=[...document.querySelectorAll('.candle')];
+stars.forEach(b=>b.insertAdjacentHTML('afterbegin',STAR));
+// líneas de la constelación: se dibujan cuando las dos estrellas están encendidas
+const LINKS=[[0,1],[0,2],[1,4],[2,3],[3,4]];
+function pos(b){return{x:parseFloat(b.style.left)*4,y:parseFloat(b.style.top)*4.08}}
+const linkEls=LINKS.map(([a,b])=>{const A=pos(stars[a]),B=pos(stars[b]);const l=document.createElementNS('http://www.w3.org/2000/svg','line');
+  l.setAttribute('x1',A.x);l.setAttribute('y1',A.y);l.setAttribute('x2',B.x);l.setAttribute('y2',B.y);l.setAttribute('class','link');l.style.setProperty('--len',Math.hypot(B.x-A.x,B.y-A.y).toFixed(0));$('links').appendChild(l);return l});
 let lit=0;
-document.querySelectorAll('.candle').forEach((c,i)=>c.onclick=()=>{
+stars.forEach((c,i)=>c.onclick=()=>{
   if(c.classList.contains('lit'))return;c.classList.add('lit');c.setAttribute('aria-pressed','true');lit++;chime(i);
-  $('count').textContent=lit===5?'Las cinco luces están encendidas':lit+' de 5 encendidas';
-  const r=c.querySelector('.flame').getBoundingClientRect();sparkle(r.left+r.width/2,r.top+r.height/2,18);
-  if(lit===5){setTimeout(()=>{$('house').classList.add('show');burst();$('next').classList.add('ready')},700)}
+  $('count').textContent=lit===5?'Las cinco estrellas brillan juntas':lit+' de 5 encendidas';
+  LINKS.forEach(([a,b],k)=>{if(stars[a].classList.contains('lit')&&stars[b].classList.contains('lit'))linkEls[k].classList.add('on')});
+  const r=c.querySelector('.st').getBoundingClientRect();sparkle(r.left+r.width/2,r.top+r.height/2,22);
+  if(lit===5){$('sky').classList.add('all');setTimeout(()=>{$('house').classList.add('show');burst();$('next').classList.add('ready')},900)}
 });
 
 /* ---------- Carta que se escribe sola ---------- */
