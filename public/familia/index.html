@@ -207,6 +207,7 @@ h2 em{font-weight:400}
   <div class="hint">Con música: sube el volumen</div>
 </section>
 
+<audio id="bgm" src="noche-de-paz.mp3" loop preload="auto" playsinline></audio>
 <main id="story" aria-live="polite">
   <nav class="bar" id="bar" aria-label="Capítulos"></nav>
   <div class="chapter-name" id="chapterName"></div>
@@ -368,22 +369,20 @@ function burst(){if(reduce)return;for(let i=0;i<6;i++)setTimeout(()=>sparkle(W*(
   cx.globalAlpha=1;requestAnimationFrame(frame);
 })();
 
-/* ---------- Música: “Noche de paz” en caja musical ---------- */
-let ac,master,audioOn=false,loopTimer;
+/* ---------- Música: “Noche de paz” (archivo de audio, suena también en iPhone) ---------- */
+let ac,master,audioOn=false;
 const N={C4:261.63,D4:293.66,E4:329.63,F4:349.23,G4:392,A4:440,B4:493.88,C5:523.25,D5:587.33,E5:659.25,F5:698.46,C3:130.81,G2:98,F3:174.61};
-const MEL=[["G4",3],["A4",1],["G4",2],["E4",6],["G4",3],["A4",1],["G4",2],["E4",6],["D5",4],["D5",2],["B4",6],["C5",4],["C5",2],["G4",6],
-["A4",4],["A4",2],["C5",3],["B4",1],["A4",2],["G4",3],["A4",1],["G4",2],["E4",6],["A4",4],["A4",2],["C5",3],["B4",1],["A4",2],["G4",3],["A4",1],["G4",2],["E4",6],
-["D5",4],["D5",2],["F5",3],["D5",1],["B4",2],["C5",6],["E5",6],["C5",3],["G4",1],["E4",2],["G4",3],["F4",1],["D4",2],["C4",12]];
-const BASS=["C3","C3","C3","C3","G2","G2","C3","C3","F3","F3","C3","C3","F3","F3","C3","C3","G2","G2","C3","C3","C3","G2","C3","C3"];
 function tone(f,when,dur,vol,type){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,when);g.gain.linearRampToValueAtTime(vol,when+.01);g.gain.exponentialRampToValueAtTime(.0001,when+dur);o.connect(g);g.connect(master);o.start(when);o.stop(when+dur+.05)}
 function bell(f,when,dur){tone(f,when,Math.max(dur,1.2),.16,'sine');tone(f*2,when,.6,.05,'sine');tone(f*3,when,.3,.02,'triangle')}
-function playSong(){if(!audioOn)return;const e=.3;let w=ac.currentTime+.15;const start=w;
-  for(const [n,d] of MEL){bell(N[n],w,d*e*1.4);w+=d*e}
-  BASS.forEach((b,i)=>tone(N[b],start+i*6*e,6*e*1.1,.07,'sine'));
-  loopTimer=setTimeout(playSong,(w-ac.currentTime+1.6)*1000)}
 function chime(i){if(!ac||!audioOn)return;bell([523.25,659.25,783.99,880,1046.5][i%5],ac.currentTime+.01,1.4)}
-function startAudio(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(!master){master=ac.createGain();master.connect(ac.destination)}master.gain.value=.8;ac.resume();audioOn=true;$('sound').textContent='♪';clearTimeout(loopTimer);playSong()}catch(e){}}
-$('sound').onclick=()=>{if(audioOn){audioOn=false;clearTimeout(loopTimer);master.gain.setTargetAtTime(0,ac.currentTime,.1);$('sound').textContent='✕'}else startAudio()};
+function startAudio(){
+  // iPhone: el modo "playback" hace que suene aunque el interruptor de silencio esté activado
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  const m=$('bgm');m.volume=.85;const pr=m.play();if(pr&&pr.catch)pr.catch(()=>{});
+  audioOn=true;$('sound').textContent='♪';
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(!master){master=ac.createGain();master.gain.value=.6;master.connect(ac.destination)}ac.resume()}catch(e){}}
+$('sound').onclick=()=>{if(audioOn){audioOn=false;$('bgm').pause();$('sound').textContent='✕'}else startAudio()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)$('bgm').pause();else if(audioOn)$('bgm').play().catch(()=>{})});
 
 /* ---------- Capítulos ---------- */
 const scenes=[...document.querySelectorAll('.scene')];let cur=-1;
